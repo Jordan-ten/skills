@@ -124,7 +124,7 @@ The Chrome profile is `.claude/chrome-profile/`, relative to the folder where Cl
 | Skill | What it does | Slash-only |
 |---|---|---|
 | `capture-pitch` | Saves a local copy of a PM pitch from Notion. | yes |
-| `analyze-pitch` | Reads a captured pitch. Writes a summary, a lexicon grounded in the code, and GIVEN/WHEN/THEN scenarios sorted by MoSCoW. | yes |
+| `analyze-pitch` | Reads a captured pitch. Writes a summary, a lexicon grounded in the code, and Given/When/Then scenarios in gherkin blocks, sorted by MoSCoW. | yes |
 | `build-scenario-overview` | Builds an Artifact page with the pitch scenarios: tasks by lot and priority, GitHub tickets, and user journeys. | yes |
 | `issue-workflow` | Takes a PM pitch to GitHub issues in five phases, with exit conditions and a `/clear` between heavy phases (all state is in files): capture, analyze, build and validate the scenarios with the user, validate the journeys and publish the overview, then create one issue per task and update the analysis and the overview. Resumable. | yes |
 
@@ -166,6 +166,7 @@ The Chrome profile is `.claude/chrome-profile/`, relative to the folder where Cl
 
 | Skill | What it does | Slash-only |
 |---|---|---|
+| `cleanup-worktrees` | Audits the Orca workspaces (`review-<n>`, `qa-<n>`, features). Sorts each one: `safe` (PR merged, nothing to lose), `review`, `wip` (uncommitted or unpushed work), `keep` (pinned, active, parent). Runs a read-only script, then removes only what you confirm, with `orca worktree rm`. Keeps the branches. Reports disk space before and after. | yes |
 | `audit-skills` | Checks the skills of this repo against the current Claude Code docs and release notes. Runs a script for the mechanical rules, reports the gaps, and applies the fixes you choose. | yes |
 
 ## Add a skill

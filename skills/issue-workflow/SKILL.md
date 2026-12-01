@@ -55,6 +55,7 @@ pitch: <slug>
 phase: capture | analyse | scenarios | parcours | issues | done   # prochaine phase à lancer
 milestone: <titre ou numéro, ou none>
 updated_at: <AAAA-MM-JJ HH:mm>
+page_validee: non | oui   # scénarios validés sur la page (phase 4)
 ---
 
 ## Réglages communs
@@ -121,10 +122,10 @@ résumé perd des détails et garde un souvenir périmé.
 - Le produit s'appelle Tennaxia (règle de nommage de `AGENTS.md`).
 - Les lots et les tâches viennent du tableau « Main User Tasks » du pitch. Ne les redécoupe pas, ne les
   renomme pas, n'en ajoute pas, n'en fusionne pas. Un changement est une demande au PM : note-la dans
-  `Open questions` de l'analyse. Le travail du workflow porte sur les scénarios et les parcours.
+  `Questions ouvertes` de l'analyse. Le travail du workflow porte sur les scénarios et les parcours.
 - N'invente jamais un scénario, une règle métier ou un numéro d'issue. Un cas que le pitch ne dit pas est
   une proposition : l'utilisateur décide. Une capacité absente du pitch devient une question pour le PM
-  dans `Open questions`, jamais une tâche.
+  dans `Questions ouvertes`, jamais une tâche.
 - Une question dont le code connaît la réponse ne se pose pas. Explore d'abord, ne demande que des décisions.
 - Une seule question à la fois avec `AskUserQuestion`. La réponse recommandée est la première option.
 - Aucune écriture sur Notion. Avant la phase 5, aucune écriture sur GitHub. Les actions vers l'extérieur

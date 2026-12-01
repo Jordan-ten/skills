@@ -4,9 +4,9 @@ But : une issue GitHub par tâche validée, créée avec `tnx-plan-create-issue`
 et la page à jour avec les issues créées. C'est la première phase qui écrit sur GitHub : rien n'est créé
 avant un oui.
 
-Langue : les issues sont en **anglais simple**. L'analyse peut être dans la langue du pitch : traduis le
-titre et les scénarios avant de les mettre dans l'issue. Les mots-clés `Given`, `When`, `Then` restent tels
-quels.
+Langue : l'analyse est en **français**, les issues sont en **anglais simple**. Traduis le titre, le
+contexte, les règles et le texte des scénarios avant de les mettre dans l'issue. Restent tels quels : les
+mots-clés `Given`, `When`, `Then`, `And`, et les libellés `Nominal case` / `Edge case` / `Error case`.
 
 Ici l'ordre est une contrainte : une création est irréversible et un échec au milieu ne doit ni créer de
 doublon ni perdre un numéro.
@@ -15,7 +15,7 @@ doublon ni perdre un numéro.
 
 1. **Chercher l'existant** (lecture seule) :
    `gh issue list --milestone "<milestone>" --state all --json number,title,state`, et la section
-   « Already covered by existing issues » de l'analyse. Une tâche déjà couverte : demande `Réutiliser
+   « Déjà couvert par des issues existantes » de l'analyse. Une tâche déjà couverte : demande `Réutiliser
    #<n>` / `Créer quand même` / `Pas d'issue`. Note le choix dans le fichier d'état (`existante #n` ou
    `aucune (choix)`).
 2. **Réglages communs, une seule fois** (`AskUserQuestion`, 4 questions maximum par lot, ≤ 4 options) :
@@ -30,7 +30,8 @@ doublon ni perdre un numéro.
 5. **Créer**, une tâche à la fois : lis `<racine du repo>/.claude/skills/tnx-plan-create-issue/SKILL.md`
    (`git rev-parse --show-toplevel`) ; c'est un skill du repo projet, pas du plugin. Suis ses étapes 1, 5,
    6, 7, 8 et 9 :
-   - formulaire : template `feature-checklist` (Type `Feature`), body préparé à l'étape 3 ;
+   - formulaire : template `new-feature` (Type `Feature`), body préparé à l'étape 3, avec les scénarios
+     Gherkin dans un bloc `Scenarios` replié, dans `Business Rules` (voir `issue-from-task.md`) ;
    - saute son étape 3 (contenu déjà validé) et son étape 4 (utilise `Réglages communs`) ;
    - n'utilise jamais « Yes, and start right away » : aucune branche n'est créée ici.
 
@@ -40,7 +41,7 @@ doublon ni perdre un numéro.
 
 7. **Clore**, sans nouvelle question (rien à décider, on propage) :
    - **Analyse** : dis ce que tu vas changer, puis modifie seulement `milestone:` dans l'en-tête, la section
-     « Already covered by existing issues » (une ligne par tâche : issue, état, couverture) et la ligne
+     « Déjà couvert par des issues existantes » (une ligne par tâche : issue, état, couverture) et la ligne
      « Tasks with no matching issue ». Applique l'étape 4 de `${CLAUDE_PLUGIN_ROOT}/skills/analyze-pitch/SKILL.md`.
      Ne change aucun scénario. Ne modifie rien sur GitHub.
    - **Vue d'ensemble** : lance `${CLAUDE_PLUGIN_ROOT}/skills/build-scenario-overview/SKILL.md` en mise à jour
@@ -59,7 +60,7 @@ Mets `phase: done` dans le fichier d'état quand tout est fait. C'est la derniè
 - [ ] Aucune tâche n'a deux issues : relis `gh issue list` du milestone et compare avec le fichier d'état.
 - [ ] L'utilisateur a dit oui avant la première création.
 - [ ] Les réglages communs et le numéro de chaque issue créée sont dans le fichier d'état.
-- [ ] Le tableau « Already covered by existing issues » de l'analyse liste chaque issue du fichier d'état.
+- [ ] Le tableau « Déjà couvert par des issues existantes » de l'analyse liste chaque issue du fichier d'état.
 - [ ] Dans `<slug>.overview.json`, chaque tâche qui a une issue a son `ticket`, le nombre de scénarios par
       tâche est celui de l'analyse, et `build_overview.py` se termine sans `error:`.
 - [ ] La page est republiée au même lien, ou l'utilisateur avait refusé de publier.
