@@ -7,6 +7,7 @@ Lire ces parties de l'issue, dans cet ordre :
 1. **How to test** — la checklist écrite par l'auteur. Chaque case est un scénario.
 2. **Scenarios** (Given / When / Then) — quand l'issue en a.
 3. **Reproduction Steps** — pour un bug, les étapes sont le scénario : le bug doit avoir disparu.
+4. **Expected behavior** — pour un bug, les cases sont l'attendu à vérifier (un bug n'a pas de How to test). Son bloc replié `Scenarios` (Given / When / Then) est lu comme le point 2.
 
 **Si l'issue n'a rien de tout cela, arrêter le run.** Ne pas écrire les scénarios soi-même, et ne pas
 les déduire du code ou du diff. Des scénarios inventés testent ce que fait le code, pas ce que l'issue

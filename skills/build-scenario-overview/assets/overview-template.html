@@ -2,17 +2,24 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-  /* Layout: en-tête + frise des 13 tâches (Must pleines = MVP), barre d'onglets collante, vue "Par tâche" (ordre du pitch, 2 lots) et vue "Par parcours" reliées par des pastilles cliquables. */
+  /* Layout: en-tête + frise des tâches (4 niveaux MoSCoW : Must plein, Should tirets, Could pointillé, Won't barré), barre d'onglets collante, vue "Par tâche" (ordre du pitch, 2 lots) et vue "Par parcours" reliées par des pastilles cliquables. */
   :root {
     --bg: #F2F5F8;
     --surface: #FFFFFF;
     --ink: #13203A;
     --muted: #566178;
     --line: #D8DFE8;
-    --must: #0F766E;
+    --must: #2F6F4F;
     --must-ink: #FFFFFF;
-    --must-soft: #DDF1EE;
-    --should: #6B7790;
+    --must-soft: #DDEFE4;
+    --objective: #5B3FB5;
+    --objective-soft: #ECE6FA;
+    --should: #2F5F93;
+    --should-ink: #FFFFFF;
+    --could: #8A6414;
+    --could-ink: #FFFFFF;
+    --wont: #9B3F3A;
+    --wont-ink: #FFFFFF;
     --warn: #8A5200;
     --warn-soft: #FBEBCC;
     --hl-soft: #FFF3C4;
@@ -23,16 +30,19 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #0E1626; --surface: #152038; --ink: #E6ECF7; --muted: #9AA7BF; --line: #26344F;
-      --must: #4FD1C5; --must-ink: #0E1626; --must-soft: #12383A; --should: #9AA7BF;
+      --must: #5DB985; --must-ink: #0E1626; --must-soft: #163826; --objective: #B59CFF; --objective-soft: #2A2150;
+      --should: #7FAEE8; --should-ink: #0E1626; --could: #E0B347; --could-ink: #0E1626; --wont: #E57F78; --wont-ink: #0E1626;
       --warn: #F2B35A; --warn-soft: #3A2B10; --hl-soft: #3B3412; color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #0E1626; --surface: #152038; --ink: #E6ECF7; --muted: #9AA7BF; --line: #26344F;
-    --must: #4FD1C5; --must-ink: #0E1626; --must-soft: #12383A; --should: #9AA7BF;
+    --must: #5DB985; --must-ink: #0E1626; --must-soft: #163826; --objective: #B59CFF; --objective-soft: #2A2150;
+    --should: #7FAEE8; --should-ink: #0E1626; --could: #E0B347; --could-ink: #0E1626; --wont: #E57F78; --wont-ink: #0E1626;
     --warn: #F2B35A; --warn-soft: #3A2B10; --hl-soft: #3B3412; color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     background: var(--bg); color: var(--ink);
     font: 15px/1.55 var(--font-body);
@@ -53,8 +63,8 @@
   }
   h1 { font: 700 clamp(28px, 5vw, 42px)/1.08 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
   .lead { margin: 0; max-width: 64ch; color: var(--muted); }
-  .goal { margin: 0; padding: 12px 14px; max-width: 64ch; background: var(--must-soft); border-radius: 6px; }
-  .goal b { font-weight: 600; }
+  .goal { margin: 0; padding: 12px 16px; max-width: 64ch; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--objective); border-radius: 6px; font: 600 17px/1.4 var(--font-body); }
+  .goal .label, .outcome .label { display: block; font: 600 11px var(--font-body); text-transform: uppercase; letter-spacing: .09em; color: var(--objective); margin-bottom: 2px; }
 
   /* Frise des tâches */
   .frise { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
@@ -67,15 +77,19 @@
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); margin: 0; align-items: center; }
   .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
   .sw.must { background: var(--must); }
-  .sw.should { border: 1.5px dashed var(--should); }
+  .sw.should { background: var(--should); }
+  .sw.could { background: var(--could); }
+  .sw.wont { background: var(--wont); }
 
-  /* Pastilles de tâche : pleine = Must, creuse = Should */
+  /* Pastilles de tâche : couleurs du Notion du pitch (Must vert, Should bleu, Could ambre, Won't rouge barré) */
   .tchip {
     position: relative; font: 500 13px var(--font-mono); min-width: 34px; height: 34px; padding: 0 6px; border-radius: 6px;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   }
   .tchip.must { background: var(--must); color: var(--must-ink); border: 1.5px solid var(--must); }
-  .tchip.should { background: transparent; color: var(--should); border: 1.5px dashed var(--should); }
+  .tchip.should { background: var(--should); color: var(--should-ink); border: 1.5px solid var(--should); }
+  .tchip.could { background: var(--could); color: var(--could-ink); border: 1.5px solid var(--could); }
+  .tchip.wont { background: var(--wont); color: var(--wont-ink); border: 1.5px solid var(--wont); text-decoration: line-through; }
   .tico {
     position: absolute; top: -5px; right: -5px; width: 11px; height: 11px; border-radius: 50%;
     background: #FFFFFF; border: 1.5px solid var(--ink);
@@ -83,7 +97,13 @@
   .legend-ticket { display: inline-flex; align-items: center; gap: 6px; }
   .legend-ticket .tico { position: static; display: inline-block; }
   .tchip.sm { min-width: 26px; height: 26px; font-size: 12px; border-radius: 5px; }
-  .mvp-only .tchip.should { opacity: .35; }
+  .tchip.off { opacity: .3; }
+  .levels { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip[data-confirm][aria-pressed="true"] { background: var(--warn); color: var(--bg); border-color: var(--warn); }
+  .levels .chip[data-level="must"][aria-pressed="true"] { background: var(--must); color: var(--must-ink); border-color: var(--must); }
+  .levels .chip[data-level="should"][aria-pressed="true"] { background: var(--should); color: var(--should-ink); border-color: var(--should); }
+  .levels .chip[data-level="could"][aria-pressed="true"] { background: var(--could); color: var(--could-ink); border-color: var(--could); }
+  .levels .chip[data-level="wont"][aria-pressed="true"] { background: var(--wont); color: var(--wont-ink); border-color: var(--wont); }
 
   .toolbar {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
@@ -105,39 +125,70 @@
   button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--must); outline-offset: 2px; }
 
   /* Vue par tâche */
-  .lot { display: flex; flex-direction: column; gap: 12px; }
+  .lot { display: flex; flex-direction: column; gap: 20px; }
   .lot > h2 { font: 700 22px var(--font-display); margin: 0; }
-  .lot > .sub { margin: -8px 0 0; font-size: 13px; color: var(--muted); }
   .task {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px 16px;
-    display: flex; flex-direction: column; gap: 8px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px 22px;
+    display: flex; flex-direction: column; gap: 14px;
   }
   .task.must { border-left: 6px solid var(--must); }
-  .task.should { border-style: dashed; border-color: var(--should); background: transparent; }
+  .task.should { border-left: 6px solid var(--should); }
+  .task.could { border-left: 6px solid var(--could); }
+  .task.wont { border-left: 6px solid var(--wont); opacity: .85; }
   .th { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
   .tnum { font: 700 24px/1.1 var(--font-display); color: var(--must); }
   .task.should .tnum { color: var(--should); }
+  .task.could .tnum { color: var(--could); }
+  .task.wont .tnum { color: var(--wont); }
   .th h3 { font: 600 17px/1.3 var(--font-body); margin: 0; text-wrap: balance; }
   .tmeta { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
   .badge { font-size: 12px; line-height: 1; padding: 6px 9px; border-radius: 4px; white-space: nowrap; font-weight: 600; }
   .badge.must { background: var(--must); color: var(--must-ink); }
-  .badge.should { border: 1.5px dashed var(--should); color: var(--should); }
+  .badge.should { background: var(--should); color: var(--should-ink); }
+  .badge.could { background: var(--could); color: var(--could-ink); }
+  .badge.wont { background: var(--wont); color: var(--wont-ink); text-decoration: line-through; }
   a.ticket {
     font: 500 12px var(--font-mono); line-height: 1; padding: 6px 9px; border-radius: 4px; white-space: nowrap;
     color: var(--ink); border: 1px solid var(--ink); text-decoration: none;
   }
   a.ticket:hover { background: var(--ink); color: var(--bg); }
   .noticket { font-size: 12px; line-height: 1; padding: 6px 9px; border-radius: 4px; color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
-  .where { margin: 0; font-size: 12.5px; color: var(--muted); padding-left: calc(2.2rem + 12px); }
-  .scen { list-style: none; margin: 4px 0 0; padding: 0 0 0 calc(2.2rem + 12px); display: flex; flex-direction: column; gap: 8px; }
-  .scen li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-  .sit { color: var(--muted); }
-  .res { font-weight: 500; }
-  .arrow { color: var(--must); font-weight: 700; margin-right: 4px; }
+  .scen { list-style: none; margin: 0; padding: 0 0 0 calc(2.2rem + 12px); display: flex; flex-direction: column; gap: 18px; }
+  .scen li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .scen li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .sec { padding-left: calc(2.2rem + 12px); display: flex; flex-direction: column; gap: 10px; }
+  .sec-title { align-self: flex-start; margin: 0; padding: 4px 12px; background: var(--ink); color: var(--bg); border-radius: 999px; font: 600 12px var(--font-body); letter-spacing: .04em; }
+  .sec .scen, .edges .scen { padding-left: 0; }
+  .rule { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-weight: 600; }
+  .rule .label { font: 600 11px var(--font-body); text-transform: uppercase; letter-spacing: .09em; color: var(--objective); }
+  .ex-wrap { overflow-x: auto; }
+  table.ex { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.ex th { text-align: left; font: 600 11px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 8px 12px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  table.ex td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.ex tr:last-child td { border-bottom: 0; }
+  table.ex td.res-cell { font-weight: 600; }
+  table.ex-avant-apres td.before-cell { color: var(--muted); }
+  table.ex-avant-apres td.res-cell { border-left: 3px solid var(--must); }
+  table.ex-matrice th:not(:first-child), table.ex-matrice td:not(:first-child) { text-align: center; }
+  table.ex-matrice td:first-child { font-weight: 600; }
+  .edges { margin-left: calc(2.2rem + 12px); border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+  .edges > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; font: 600 14px var(--font-body); color: var(--ink);
+  }
+  .edges > summary::-webkit-details-marker { display: none; }
+  .edges > summary .chev { color: var(--muted); transition: transform .15s; }
+  .edges[open] > summary .chev { transform: rotate(90deg); }
+  .edges[open] > summary { border-bottom: 1px solid var(--line); }
+  .edges .scen { padding: 14px; }
+  .sit { display: block; color: var(--muted); }
+  .res { display: block; position: relative; padding-left: 20px; font-weight: 500; }
+  .res::before {
+    content: ""; position: absolute; left: 4px; top: .62em; width: 6px; height: 6px;
+    border-top: 2px solid var(--must); border-right: 2px solid var(--must); transform: rotate(45deg);
+  }
   .pill { font-size: 11.5px; line-height: 1; padding: 4px 7px; border-radius: 4px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); }
   .pill.confirmer, .pill.verifier { background: var(--warn-soft); color: var(--warn); border-color: transparent; font-weight: 500; }
-  .pill.decide { background: var(--must-soft); color: var(--must); border-color: transparent; font-weight: 500; }
-  .note { margin: 0; padding-left: calc(2.2rem + 12px); font-size: 13px; color: var(--muted); font-style: italic; }
   .inparc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: calc(2.2rem + 12px); margin-top: 2px; font-size: 12.5px; color: var(--muted); }
   .pchip {
     font: 500 12px var(--font-mono); padding: 4px 8px; border-radius: 999px; cursor: pointer;
@@ -147,37 +198,38 @@
 
   /* Vue par parcours */
   .parcours { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-  .parcours > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; gap: 14px; align-items: baseline; }
+  .parcours > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
   .parcours > summary::-webkit-details-marker { display: none; }
   .plabel { font: 700 20px var(--font-display); color: var(--must); min-width: 2.4ch; }
   .parcours h3 { font: 700 19px/1.25 var(--font-display); margin: 0; text-wrap: balance; }
-  .parcours .intro { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
   .head-text { min-width: 0; flex: 1; }
   .chev { color: var(--muted); transition: transform .15s; }
   .parcours[open] .chev { transform: rotate(90deg); }
-  .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .step {
-    display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 4px 14px; padding: 12px 18px;
-    border-bottom: 1px solid var(--line);
-  }
-  .step:last-child { border-bottom: 0; }
-  .snum { font: 500 12px var(--font-mono); color: var(--muted); padding-top: 3px; }
-  .step p { margin: 0; }
-  .step .sit { color: var(--muted); }
-  .stasks { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; align-content: flex-start; }
-  .outcome { margin: 0; padding: 12px 18px; background: var(--must-soft); border-radius: 0 0 8px 8px; font-weight: 500; }
-  .mvp-only .step.should-only { opacity: .4; }
+  .steps { list-style: none; margin: 0; padding: 20px 22px 6px; border-top: 1px solid var(--line); }
+  .step { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 2px 16px; padding: 8px 10px; margin-bottom: 10px; border-radius: 8px; }
+  .step::before { content: ""; position: absolute; left: 25px; top: 42px; bottom: -16px; width: 2px; background: var(--line); }
+  .step:last-child { margin-bottom: 0; }
+  .step:last-child::before { display: none; }
+  .snum { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink); font: 600 13px var(--font-mono); color: var(--ink); }
+  .sbody { min-width: 0; padding-top: 4px; }
+  .sact { margin: 0; font-weight: 600; font-size: 15.5px; }
+  .sres { width: fit-content; max-width: 100%; margin: 8px 0 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--muted); font-size: 14px; font-style: italic; color: var(--ink); opacity: .9; }
+  .stasks { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; align-content: flex-start; padding-top: 3px; }
+  .outcome { margin: 0; padding: 12px 18px; background: var(--objective-soft); border-radius: 0 0 8px 8px; font-weight: 500; }
+  .step.off { opacity: .4; }
   .step.hl, .task.hl { background: var(--hl-soft); outline: 2px solid var(--warn); outline-offset: -2px; }
+  .step.hl { outline: none; box-shadow: 0 0 0 2px var(--warn); }
 
 
   @media (max-width: 720px) {
     .th { grid-template-columns: 2rem minmax(0, 1fr); }
     .tmeta { grid-column: 2; justify-content: flex-start; margin-top: 4px; }
-    .where, .scen, .note, .inparc { padding-left: 0; }
-    .step { grid-template-columns: 1.8rem minmax(0, 1fr); }
+    .scen, .inparc, .sec { padding-left: 0; }
+    .edges { margin-left: 0; }
+    .step { grid-template-columns: 32px minmax(0, 1fr); }
     .stasks { grid-column: 2; justify-content: flex-start; margin-top: 4px; }
   }
-  @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .chev, .edges > summary .chev { transition: none; } }
 </style>
 
 <div class="wrap">
@@ -193,6 +245,8 @@
     <p class="legend">
       <span><span class="sw must"></span>Must</span>
       <span><span class="sw should"></span>Should</span>
+      <span><span class="sw could"></span>Could</span>
+      <span><span class="sw wont"></span>Won't</span>
       <span class="legend-ticket"><span class="tico" aria-hidden="true"></span>Ticket existant</span>
     </p>
   </section>
@@ -204,7 +258,13 @@
     </div>
     <span class="spacer"></span>
     <button class="chip" id="f-clear" hidden>Effacer la sélection</button>
-    <button class="chip" id="f-mvp" aria-pressed="false">Must uniquement</button>
+    <button class="chip" data-confirm id="f-confirm" aria-pressed="false">À confirmer seulement</button>
+    <div class="levels" role="group" aria-label="Afficher par priorité MoSCoW">
+      <button class="chip" data-level="must" aria-pressed="true">Must</button>
+      <button class="chip" data-level="should" aria-pressed="true">Should</button>
+      <button class="chip" data-level="could" aria-pressed="true">Could</button>
+      <button class="chip" data-level="wont" aria-pressed="true">Won't</button>
+    </div>
   </div>
 
   <main>
@@ -218,17 +278,18 @@
   const DATA = __OVERVIEW_DATA__;
   const REPO = DATA.issueBaseUrl;
   const TICKET_DOT = `<span class="tico" aria-hidden="true"></span>`;
-  const TAG_LABELS = { limite: "cas limite", confirmer: "à confirmer", decide: "décidé", ajout: "ajouté depuis le pitch", verifier: "à vérifier dans le ticket" };
+  const TAG_LABELS = { limite: "cas limite", confirmer: "à confirmer", ajout: "ajouté depuis le pitch", verifier: "à vérifier dans le ticket" };
 
   const TASKS = DATA.tasks;
+  TASKS.forEach((t) => { t.shown = t.action || t.title; });
   const LOTS = DATA.lots;
-  const PRIORITY_LABELS = { must: "Must", should: "Should", could: "Could" };
-  TASKS.forEach((t) => { t.label = PRIORITY_LABELS[t.p] || t.p; t.p = t.p === "must" ? "must" : "should"; });
+  const PRIORITY_LABELS = { must: "Must", should: "Should", could: "Could", wont: "Won't" };
+  TASKS.forEach((t) => { t.label = PRIORITY_LABELS[t.p] || t.p; });
 
   const PARCOURS = DATA.parcours;
 
 
-  const state = { view: "taches", mvp: false };
+  const state = { view: "taches", onlyConfirm: false, levels: new Set(["must", "should", "could", "wont"]) };
   const $ = (id) => document.getElementById(id);
   const taskOf = (n) => TASKS.find((t) => t.n === n);
   const parcoursOfTask = (n) => PARCOURS.filter((p) => p.steps.some((s) => s.tasks.includes(n)));
@@ -244,7 +305,7 @@
   }
   function tchipHtml(t, small) {
     const cls = `tchip ${t.p}${t.ticket && !small ? " has-ticket" : ""}${small ? " sm" : ""}`;
-    return `<button class="${cls}" data-task="${t.n}" title="Tâche ${t.n} : ${t.title}">${t.n}${t.ticket && !small ? TICKET_DOT : ""}</button>`;
+    return `<button class="${cls}" data-task="${t.n}" title="Tâche ${t.n} : ${t.shown}">${t.n}${t.ticket && !small ? TICKET_DOT : ""}</button>`;
   }
 
   function renderFrise() {
@@ -256,33 +317,61 @@
 
   function scenHtml(s) {
     const tags = (s.tags || []).map((k) => `<span class="pill ${k}">${TAG_LABELS[k]}</span>`).join(" ");
-    return `<li><span><span class="sit">${s.sit}</span> <span class="arrow" aria-hidden="true">→</span><span class="res">${s.res}</span></span>${tags}</li>`;
+    return `<li data-confirm="${(s.tags || []).includes("confirmer") ? 1 : 0}">${tags ? `<span>${tags}</span>` : ""}<span class="sit">${s.sit}</span><span class="res">${s.res}</span></li>`;
+  }
+
+  function ruleTableHtml(t) {
+    const tb = t.table;
+    const fmt = t.format || "regle";
+    const head = tb.cols.map((c) => `<th>${c}</th>`).join("");
+    const rows = tb.rows.map((r) => {
+      const tags = (r.tags || []).map((k) => `<span class="pill ${k}">${TAG_LABELS[k]}</span>`).join(" ");
+      const last = r.cells.length - 1;
+      const cells = r.cells.map((c, i) => {
+        if (fmt === "matrice") return `<td>${c}${i === last && tags ? `<div>${tags}</div>` : ""}</td>`;
+        if (i === last) return `<td class="res-cell">${c}${tags ? `<div>${tags}</div>` : ""}</td>`;
+        if (fmt === "avant-apres" && i === last - 1) return `<td class="before-cell">${c}</td>`;
+        return `<td>${c}</td>`;
+      }).join("");
+      return `<tr data-confirm="${(r.tags || []).includes("confirmer") ? 1 : 0}">${cells}</tr>`;
+    }).join("");
+    return `${t.rule ? `<p class="rule"><span class="label">Règle</span>${t.rule}</p>` : ""}<div class="ex-wrap"><table class="ex ex-${fmt}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function scenListHtml(t) {
+    const isEdge = (s) => (s.tags || []).includes("limite");
+    const shown = t.scen.filter((s) => !s.inTable);
+    const main = shown.filter((s) => !isEdge(s));
+    const edges = shown.filter(isEdge);
+    const list = (items) => `<ul class="scen">${items.map(scenHtml).join("")}</ul>`;
+    if (!edges.length && !t.table) return `<div class="sec">${list(shown)}</div>`;
+    const body = t.table ? ruleTableHtml(t) : (main.length ? list(main) : "");
+    const mainHtml = body ? `<div class="sec"><p class="sec-title">Cas nominaux</p>${body}</div>` : "";
+    if (!edges.length) return mainHtml;
+    return `${mainHtml}<details class="edges"><summary>Cas limites<span class="chev" aria-hidden="true">›</span></summary>${list(edges)}</details>`;
   }
 
   function taskHtml(t) {
     const chips = parcoursOfTask(t.n).map((p) => `<button class="pchip" data-parcours="${p.id}" data-from="${t.n}" title="${p.title}">${p.label}</button>`).join("");
-    return `<article class="task ${t.p}" id="t-${t.n}">
-      <div class="th"><span class="tnum">${t.n}</span><h3>${t.title}</h3><div class="tmeta">${badgeHtml(t)}${ticketHtml(t)}</div></div>
-      ${t.where ? `<p class="where">Où vérifier : ${t.where}</p>` : ""}
-      <ul class="scen">${t.scen.map(scenHtml).join("")}</ul>
-      ${t.note ? `<p class="note">${t.note}</p>` : ""}
-      ${chips ? `<div class="inparc"><span>Dans les parcours :</span>${chips}</div>` : ""}
+    return `<article class="task ${t.p}" id="t-${t.n}" data-p="${t.p}">
+      <div class="th"><span class="tnum">${t.n}</span><h3>${t.shown}</h3><div class="tmeta">${badgeHtml(t)}${ticketHtml(t)}</div></div>
+      ${scenListHtml(t)}
+      ${chips ? `<div class="inparc"><span>À retrouver dans les parcours :</span>${chips}</div>` : ""}
     </article>`;
   }
 
   function renderTasks() {
-    const lots = LOTS.map((l) => ({ lot: l.id, title: l.title, sub: l.sub || "" }));
+    const lots = LOTS.map((l) => ({ lot: l.id, title: l.title }));
     $("panel-taches").innerHTML = lots.map((l) =>
-      `<section class="lot" data-lot="${l.lot}"><h2>${l.title}</h2>${l.sub ? `<p class="sub">${l.sub}</p>` : ""}${TASKS.filter((t) => t.lot === l.lot).map(taskHtml).join("")}</section>`
+      `<section class="lot" data-lot="${l.lot}"><h2>${l.title}</h2>${TASKS.filter((t) => t.lot === l.lot).map(taskHtml).join("")}</section>`
     ).join("");
   }
 
   function stepHtml(s, i) {
-    const allShould = s.tasks.every((n) => taskOf(n).p === "should");
     const chips = s.tasks.map((n) => tchipHtml(taskOf(n), true)).join("");
-    return `<li class="step${allShould ? " should-only" : ""}" data-tasks="|${s.tasks.join("|")}|">
+    return `<li class="step" data-tasks="|${s.tasks.join("|")}|">
       <span class="snum">${i + 1}</span>
-      <p><span class="sit">${s.sit}</span> <span class="arrow" aria-hidden="true">→</span><span class="res">${s.res}</span></p>
+      <div class="sbody"><p class="sact">${s.sit}</p>${s.res ? `<p class="sres">${s.res}</p>` : ""}</div>
       <div class="stasks">${chips}</div>
     </li>`;
   }
@@ -290,9 +379,9 @@
   function renderParcours() {
     $("panel-parcours").innerHTML = PARCOURS.map((p) =>
       `<details class="parcours" id="pc-${p.id}" open>
-        <summary><span class="plabel">${p.label}</span><div class="head-text"><h3>${p.title}</h3><p class="intro">${p.intro}</p></div><span class="chev" aria-hidden="true">›</span></summary>
+        <summary><span class="plabel">${p.label}</span><div class="head-text"><h3>${p.title}</h3></div><span class="chev" aria-hidden="true">›</span></summary>
         <ol class="steps">${p.steps.map(stepHtml).join("")}</ol>
-        ${p.outcome ? `<p class="outcome">${p.outcome}</p>` : ""}
+        ${(p.objective || p.outcome) ? `<p class="outcome"><span class="label">Objectif</span>${p.objective || p.outcome}</p>` : ""}
       </details>`
     ).join("");
   }
@@ -301,8 +390,9 @@
     const pitch = DATA.pitch;
     $("pitch-title").innerHTML = pitch.title;
     $("pitch-summary").innerHTML = pitch.summary;
-    if (pitch.successIndicator) {
-      $("pitch-goal").innerHTML = `<b>Indicateur de succès :</b> ${pitch.successIndicator}`;
+    const objective = pitch.objective || pitch.successIndicator;
+    if (objective) {
+      $("pitch-goal").innerHTML = `<span class="label">Objectif</span>${objective}`;
       $("pitch-goal").hidden = false;
     }
     if (pitch.badges && pitch.badges.length) {
@@ -330,7 +420,7 @@
 
   function goTask(n) {
     clearHighlight();
-    if (state.mvp && taskOf(n).p === "should") setMvp(false);
+    if (!state.levels.has(taskOf(n).p) || state.onlyConfirm) { state.levels.add(taskOf(n).p); state.onlyConfirm = false; applyLevels(); }
     showView("taches");
     const card = $("t-" + n);
     card.classList.add("hl");
@@ -348,12 +438,26 @@
     scrollTo(hit[0] || sec);
   }
 
-  function setMvp(on) {
-    state.mvp = on;
-    document.body.classList.toggle("mvp-only", on);
-    $("f-mvp").setAttribute("aria-pressed", String(on));
-    document.querySelectorAll(".task.should").forEach((c) => { c.hidden = on; });
+  function applyLevels() {
+    document.querySelectorAll(".levels [data-level]").forEach((b) => b.setAttribute("aria-pressed", String(state.levels.has(b.dataset.level))));
+    document.querySelectorAll(".scen li, table.ex tbody tr").forEach((li) => { li.hidden = state.onlyConfirm && li.dataset.confirm !== "1"; });
+    document.querySelectorAll(".sec").forEach((d) => { d.hidden = ![...d.querySelectorAll("li, tbody tr")].some((li) => !li.hidden); });
+    document.querySelectorAll(".edges").forEach((d) => {
+      const any = [...d.querySelectorAll("li")].some((li) => !li.hidden);
+      d.hidden = !any;
+      if (state.onlyConfirm && any) d.open = true;
+    });
+    document.querySelectorAll(".task").forEach((c) => {
+      const hasVisible = [...c.querySelectorAll(".scen li, tbody tr")].some((li) => !li.hidden);
+      c.hidden = !state.levels.has(c.dataset.p) || !hasVisible;
+    });
+    $("f-confirm").setAttribute("aria-pressed", String(state.onlyConfirm));
     document.querySelectorAll(".lot").forEach((l) => { l.hidden = [...l.querySelectorAll(".task")].every((c) => c.hidden); });
+    document.querySelectorAll(".tchip").forEach((c) => c.classList.toggle("off", !state.levels.has(taskOf(Number(c.dataset.task)).p)));
+    document.querySelectorAll(".step").forEach((st) => {
+      const nums = st.dataset.tasks.split("|").filter(Boolean).map(Number);
+      st.classList.toggle("off", nums.every((n) => !state.levels.has(taskOf(n).p)));
+    });
   }
 
   renderHeader(); renderFrise(); renderTasks(); renderParcours();
@@ -366,7 +470,12 @@
   });
   $("tab-taches").addEventListener("click", () => showView("taches"));
   $("tab-parcours").addEventListener("click", () => showView("parcours"));
-  $("f-mvp").addEventListener("click", () => setMvp(!state.mvp));
+  $("f-confirm").addEventListener("click", () => { state.onlyConfirm = !state.onlyConfirm; applyLevels(); });
+  document.querySelectorAll(".levels [data-level]").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.level;
+    if (state.levels.has(k)) state.levels.delete(k); else state.levels.add(k);
+    applyLevels();
+  }));
   $("f-clear").addEventListener("click", clearHighlight);
   window.addEventListener("hashchange", () => showView(viewFromHash()));
   showView(viewFromHash());

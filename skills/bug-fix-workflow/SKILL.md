@@ -40,7 +40,7 @@ là où le fichier de run l'indique.
 |---|---|
 | Échanges avec l'utilisateur, y compris le grill avant la mise à jour de l'issue | français |
 | Plans et notes du run (`.claude/plans/`) | français |
-| Mise à jour de l'issue (scénario de non-régression, How to test) | anglais simple |
+| Mise à jour de l'issue (scénario de non-régression, bloc Scenarios sous Expected behavior) | anglais simple |
 | Commits et pull requests | anglais simple (`AGENTS.md`) |
 
 Dans un plan, le titre du scénario est cité tel qu'il est dans l'issue (en anglais), et les identifiants

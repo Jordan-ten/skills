@@ -41,9 +41,13 @@ anglais simple.
   comportement attendu, avec de vrais noms et de vraies valeurs, observable par un utilisateur. Un
   scénario : celui du bug. Propose-le, puis fais-le valider (grill, une question à la fois). Le comportement
   attendu vient de l'issue, du code ou de la doc produit ; sinon l'utilisateur tranche.
-- **Écriture dans l'issue.** Le scénario et son groupe How to test sont ajoutés avec le flag, dans le
-  format de l'issue (voir « Écrire dans l'issue » dans
-  `../feature-implementation-workflow/references/scenario-audit.md`). Texte en **anglais simple**.
+- **Écriture dans l'issue.** Une issue de bug (`bug_report`) n'a pas de section `How to test` : l'attendu
+  est vérifié par les cases de `### Expected behavior`. Ajoute le scénario Gherkin dans un bloc replié
+  nommé `Scenarios`, placé juste sous les cases de `### Expected behavior` (dans la même section) :
+  `<details>`, `<summary>Scenarios</summary>`, ligne vide, le titre en gras, le flag (la ligne commentaire
+  HTML et la ligne en italique de « Flag d'un scénario ajouté », dans
+  `../feature-implementation-workflow/references/scenario-audit.md`), le bloc `gherkin`, ligne vide,
+  `</details>`. N'ajoute jamais de section `How to test`. Texte en **anglais simple**.
   Montre le diff du body et n'écris qu'après l'accord, avec `gh issue edit <n> --body-file <fichier>`
   (fichier du scratchpad).
 - **Notes du run.** Écris `.claude/plans/<n>.notes.md` (voir « Fichiers du run » dans `SKILL.md`) :
@@ -58,7 +62,7 @@ anglais simple.
 - [ ] Les étapes de la reproduction sont assez précises pour être rejouées par un sous-agent, données
       comprises.
 - [ ] Le scénario de non-régression est dans le body de l'issue dans GitHub (relis avec `gh issue view`),
-      en anglais simple, avec le flag, avec son groupe How to test.
+      en anglais simple, avec le flag, dans un bloc `Scenarios` replié sous `### Expected behavior` (pas de section How to test).
 - [ ] L'utilisateur a validé le diff avant l'écriture.
 - [ ] Aucun fichier modifié hors e2e de reproduction : `git status --short` le montre, et rien n'est commité.
 - [ ] Les notes du run existent avec tous les éléments ci-dessus.

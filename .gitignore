@@ -1,3 +1,6 @@
 
 # local dev secrets used by the launch skill
 skills/launch/env/
+
+# python bytecode
+__pycache__/

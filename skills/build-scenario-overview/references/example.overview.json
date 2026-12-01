@@ -1,9 +1,8 @@
 {
   "pitch": {
     "title": "Auto-select email language according to org settings (surveys et 1ers emails)",
-    "artifactTitle": "Langue des emails",
-    "summary": "Plusieurs emails automatiques partent en anglais : l'invitation sur la plateforme, l'invitation à un survey et les emails aux contributeurs invités. La langue ne dépend que du profil, et un nouvel utilisateur ou un destinataire externe n'en a pas. Cela bloque la recette de Naval Group, avant un survey à 17 000 personnes. Le pitch ajoute des langues par organisation (interface et contenu), choisies par chaque utilisateur à sa première connexion, avec une seule règle : le profil, sinon le site, sinon l'organisation.",
-    "successIndicator": "aucun email du survey domicile-travail de Naval Group ne part en anglais.",
+    "artifactTitle": "Auto-select email language according to org settings",
+    "summary": "Des emails automatiques (invitation, survey, contributeurs invités) partent en anglais, car la langue ne dépend que du profil. Cela bloque la recette de Naval Group, avant un survey à 17 000 personnes. Le pitch ajoute des langues par organisation (lot 1), puis par site (lot 2) : profil, sinon site, sinon organisation.",
     "badges": [
       "fr",
       "en",
@@ -12,23 +11,22 @@
     ],
     "badgesLabel": "Langues d'interface : français, anglais, allemand, espagnol",
     "source": {
-      "capture": "auto-select-email-language-according-to-org-settings-surveys-et-1ers-emails.md",
+      "capture": "auto-select-email-language-according-to-org-settings-surveys-et-1ers-emails.md (2026-11-18)",
       "analysis": "auto-select-email-language-according-to-org-settings-surveys-et-1ers-emails.analysis.md",
       "milestone": "270 — [DC-26-6] Auto-select email language"
-    }
+    },
+    "objective": "Aucun email du survey domicile-travail de Naval Group ne part en anglais."
   },
   "issueBaseUrl": "https://github.com/Traace-co/traace/issues/",
-  "artifactUrl": "https://claude.ai/artifact/VkFQLfMbvrh68rVcpNAwdt",
+  "artifactUrl": "set after the first publish",
   "lots": [
     {
       "id": 1,
-      "title": "Lot 1 · Langues de l'organisation",
-      "sub": "Tâches 1 à 9"
+      "title": "Lot 1 · Langues de l'organisation"
     },
     {
       "id": 2,
-      "title": "Lot 2 · Langues du site",
-      "sub": "Tâches 10 à 13, livrées dans un second temps"
+      "title": "Lot 2 · Langues du site"
     }
   ],
   "tasks": [
@@ -37,12 +35,20 @@
       "lot": 1,
       "p": "must",
       "ticket": "25030",
-      "title": "Admin : distinguer langue d'interface et langue de contenu",
+      "title": "Admin de l'organisation : distinguer, ordonner et supprimer les langues d'interface et de contenu",
       "where": "UI : réglages de l'organisation, onglet Langues",
       "scen": [
         {
-          "sit": "L'admin ouvre l'onglet Langues",
-          "res": "Il voit deux listes séparées"
+          "sit": "L'admin de l'organisation ouvre l'onglet Langues",
+          "res": "Il peut paramétrer la langue de contenu et la langue d'interface de l'organisation, dans deux listes indépendantes"
+        },
+        {
+          "sit": "L'admin place « en » en premier dans les langues d'interface",
+          "res": "« en » devient la langue d'interface par défaut"
+        },
+        {
+          "sit": "L'admin place « en » en premier dans les langues de contenu (fr, en)",
+          "res": "« en » est la langue de contenu par défaut, le repli des contenus non traduits suit le nouvel ordre"
         },
         {
           "sit": "Une organisation existe avant la mise en production",
@@ -50,209 +56,250 @@
           "tags": [
             "limite"
           ]
+        },
+        {
+          "sit": "Une organisation avait « en », « fr », « it » avant la mise en production",
+          "res": "Interface : en, fr, de, es (« it » ignorée, langues manquantes ajoutées à la fin) ; contenu : en, fr, it",
+          "tags": [
+            "limite"
+          ]
+        },
+        {
+          "sit": "L'admin essaie de retirer une des quatre langues d'interface",
+          "res": "Impossible, les quatre restent",
+          "tags": [
+            "limite"
+          ]
+        },
+        {
+          "sit": "L'admin essaie de retirer la seule langue de contenu",
+          "res": "Refusé : il faut au moins une langue de contenu",
+          "tags": [
+            "limite"
+          ]
+        },
+        {
+          "sit": "L'admin retire une langue de contenu que seul un utilisateur utilise",
+          "res": "Permis, l'utilisateur passe à la langue de contenu par défaut",
+          "tags": [
+            "limite"
+          ]
         }
-      ]
+      ],
+      "action": "L'admin règle les langues d'interface et de contenu de son organisation"
     },
     {
       "n": 2,
       "lot": 1,
       "p": "must",
       "ticket": "25034",
-      "title": "Utilisateur sans langue : page de réponse",
-      "where": "UI : lien de réponse du survey ou du contributeur invité",
-      "note": "Le tableau du pitch parle de langue d'interface. L'analyse a tranché pour la langue de contenu.",
+      "title": "Utilisateur externe : contribuer dans une tâche de campagne portant la langue de contenu de l'organisation",
+      "where": "UI : page de contribution d'un survey ou d'un contributeur invité",
       "scen": [
         {
-          "sit": "Un destinataire sans profil ouvre le lien (organisation en français)",
-          "res": "La page est en français"
+          "sit": "Un destinataire de survey externe ouvre le lien (organisation en français)",
+          "res": "La page de contribution est dans la langue d'interface et de contenu par défaut de l'organisation, en français",
+          "deduced": true
         },
         {
-          "sit": "Il change la langue de la page avec des réponses déjà saisies",
-          "res": "La langue change, les réponses restent",
-          "tags": [
-            "limite"
-          ]
+          "sit": "Un contributeur invité reçoit l'invitation et ouvre le lien",
+          "res": "La page de contribution est dans la langue d'interface et de contenu par défaut de l'organisation",
+          "deduced": true
+        },
+        {
+          "sit": "Un utilisateur connecté dont la langue de contenu du profil est l'allemand contribue dans une tâche",
+          "res": "La tâche est dans sa langue de contenu, l'allemand",
+          "deduced": true
         }
-      ]
+      ],
+      "action": "Un utilisateur externe contribue dans la langue de contenu de l'organisation"
     },
     {
       "n": 3,
       "lot": 1,
       "p": "must",
       "ticket": "25033",
-      "title": "Email : utilisateur sans langue",
-      "where": "Email : déclencher un survey ou une invitation",
+      "title": "Email : utilisateur externe notifié dans les langues de l'organisation",
+      "where": "Email : invitation, survey, contributeur invité",
       "scen": [
         {
-          "sit": "Un destinataire sans profil reçoit le survey",
-          "res": "Email et nom du questionnaire en français"
+          "sit": "Un admin de l'organisation invite un nouvel utilisateur (organisation en français)",
+          "res": "L'invitation avec SSO et ses rappels sont dans les langues de l'organisation"
         },
         {
-          "sit": "Un utilisateur au profil en allemand (organisation en français) reçoit un email de tâche",
-          "res": "Le texte est en allemand"
+          "sit": "Un admin importe des utilisateurs depuis un fichier avec invitation (organisation en allemand)",
+          "res": "Les emails d'invitation sont en allemand",
+          "tags": [
+            "limite"
+          ],
+          "deduced": true
         },
         {
-          "sit": "Le questionnaire n'est pas traduit dans la langue de contenu",
-          "res": "Le nom suit l'ordre de repli de l'organisation",
+          "sit": "Un destinataire de survey externe reçoit l'assignation, un rappel, un commentaire ou un changement demandé",
+          "res": "Chaque email est dans les langues par défaut de l'organisation",
+          "deduced": true
+        },
+        {
+          "sit": "Un contributeur invité sans profil est assigné à une tâche",
+          "res": "L'email avec le lien, le rappel et la confirmation sont dans la langue de l'organisation"
+        },
+        {
+          "sit": "Le validateur commente la réponse d'un contributeur invité ou demande un changement",
+          "res": "Les emails sont dans la langue de l'organisation"
+        },
+        {
+          "sit": "Un contributeur invité déjà invité reçoit une deuxième tâche",
+          "res": "Le nouvel email est lui aussi dans la langue de l'organisation"
+        },
+        {
+          "sit": "Un questionnaire n'est pas traduit dans la langue de contenu du destinataire",
+          "res": "Son nom suit l'ordre de repli des langues de contenu de l'organisation",
           "tags": [
             "limite"
           ]
-        },
-        {
-          "sit": "Deux emails partent en même temps vers la même adresse",
-          "res": "Même langue possible (limite connue de Novu)",
-          "tags": [
-            "limite",
-            "confirmer"
-          ]
-        },
-        {
-          "sit": "Un admin invite un nouvel utilisateur",
-          "res": "L'invitation et ses rappels partent dans les langues de l'organisation",
-          "tags": [
-            "decide",
-            "verifier"
-          ]
-        },
-        {
-          "sit": "Un rappel de survey part",
-          "res": "Il part dans la langue en vigueur à l'envoi",
-          "tags": [
-            "decide"
-          ]
         }
-      ]
+      ],
+      "action": "Un utilisateur externe reçoit ses emails dans les langues de l'organisation"
     },
     {
       "n": 4,
       "lot": 1,
       "p": "must",
-      "ticket": "25031",
-      "title": "Admin : ordonner les langues d'interface",
-      "where": "UI : onglet Langues",
+      "ticket": "25033",
+      "title": "Email : utilisateur connecté notifié dans sa langue d'interface et de contenu",
+      "where": "Email : invitation à contribuer, rappels",
       "scen": [
         {
-          "sit": "Il place « en » en premier",
-          "res": "« en » devient la langue d'interface par défaut"
+          "sit": "Un utilisateur au profil en allemand (organisation en français) reçoit une invitation à contribuer",
+          "res": "Le texte est en allemand"
         },
         {
-          "sit": "Il essaie de retirer une des quatre langues",
-          "res": "Impossible, les quatre restent",
+          "sit": "Un utilisateur au profil en allemand reçoit un email qui notifie plusieurs tâches de sites de langues différentes",
+          "res": "L'email est en allemand : le profil passe avant les sites",
           "tags": [
             "limite"
-          ]
+          ],
+          "deduced": true
         }
-      ]
+      ],
+      "action": "Un utilisateur connecté reçoit ses emails dans ses propres langues"
     },
     {
       "n": 5,
       "lot": 1,
       "p": "must",
-      "ticket": "25032",
-      "title": "Admin : ordonner les langues de contenu",
-      "where": "UI : onglet Langues",
+      "ticket": "25142",
+      "title": "Administration de la plateforme : réglages de langue par défaut à la création d'une organisation",
+      "where": "UI : création d'une organisation (administration de la plateforme)",
       "scen": [
         {
-          "sit": "Il place « en » en premier",
-          "res": "« en » est la langue de contenu de l'organisation, le repli suit le nouvel ordre"
+          "sit": "L'administration de la plateforme crée une organisation",
+          "res": "Elle a les quatre langues d'interface et au moins une langue de contenu, la première de chaque liste est sa langue par défaut",
+          "deduced": true
         },
         {
-          "sit": "Il essaie de retirer la seule langue",
-          "res": "Refusé : il en faut au moins une",
+          "sit": "L'admin de l'organisation ouvre l'onglet Langues d'une organisation qui vient d'être créée",
+          "res": "Il voit les deux listes remplies et peut les ordonner",
           "tags": [
             "limite"
           ]
         },
         {
-          "sit": "Il retire une langue que seul un utilisateur utilise",
-          "res": "Permis. L'utilisateur retombe sur la langue de l'organisation.",
+          "sit": "Une organisation (interface en, fr, de, es ; contenu en, fr) est clonée",
+          "res": "L'organisation clonée a les mêmes listes, dans le même ordre",
           "tags": [
             "limite"
-          ]
-        },
-        {
-          "sit": "Il retire une langue qu'un site utilise (dépend du lot 2)",
-          "res": "La suppression est bloquée",
-          "tags": [
-            "limite",
-            "verifier"
           ]
         }
-      ]
+      ],
+      "action": "L'administration de la plateforme crée une organisation avec ses langues par défaut"
     },
     {
       "n": 6,
       "lot": 1,
       "p": "should",
-      "title": "Nouvel utilisateur : choix des langues à la première connexion",
-      "where": "UI : première connexion",
+      "ticket": "25143",
+      "title": "Nouvel utilisateur : choisir ses langues d'interface et de contenu à la première connexion",
+      "where": "UI : écran de première connexion, choix de langue du profil",
       "scen": [
         {
-          "sit": "Il se connecte pour la première fois",
-          "res": "L'écran demande prénom, nom, langue d'interface et langue de contenu"
+          "sit": "Un nouvel utilisateur invité se connecte pour la première fois (organisation en français)",
+          "res": "L'écran demande prénom, nom, langue d'interface et langue de contenu, les deux langues pré-remplies avec le français",
+          "deduced": true
         },
         {
           "sit": "Il valide sans toucher aux sélecteurs",
-          "res": "Son profil garde la première langue de chaque liste de l'organisation",
+          "res": "Son profil garde les langues par défaut de l'organisation",
           "tags": [
             "limite"
           ]
         },
         {
-          "sit": "Plus tard, il change ses langues dans son profil",
-          "res": "Ses écrans et ses emails suivent",
+          "sit": "Il choisit l'allemand pour l'interface et garde le français pour le contenu",
+          "res": "Ses écrans et ses emails de tâche sont en allemand"
+        },
+        {
+          "sit": "Un utilisateur change la langue d'interface de son profil",
+          "res": "Il voit les langues de l'organisation et plus d'option « Auto »",
           "tags": [
+            "limite",
             "ajout"
-          ]
+          ],
+          "deduced": true
         }
-      ]
+      ],
+      "action": "Un nouvel utilisateur choisit ses langues à sa première connexion"
     },
     {
       "n": 7,
       "lot": 1,
-      "p": "should",
-      "title": "Utilisateur : option « Organisation »",
+      "p": "could",
+      "title": "Utilisateur : choisir l'option « Organisation » pour sa langue d'interface et de contenu",
       "where": "UI : profil",
       "scen": [
         {
-          "sit": "Il choisit « Organisation » pour ses langues",
-          "res": "Il suit l'organisation. Suit-il les changements de l'admin ou garde-t-il une copie figée ?",
-          "tags": [
-            "confirmer"
-          ]
-        }
-      ]
-    },
-    {
-      "n": 8,
-      "lot": 1,
-      "p": "should",
-      "title": "Utilisateur : option « Navigateur » à la place de « Auto »",
-      "where": "UI : profil",
-      "scen": [
-        {
-          "sit": "Il ouvre la liste des langues d'interface",
-          "res": "Il voit « Navigateur » (« Browser » en anglais)"
+          "sit": "Un utilisateur en « en » choisit « Organisation » (organisation en français)",
+          "res": "Son profil reprend le français, langue par défaut de l'organisation"
         },
         {
-          "sit": "Il choisit « Navigateur », son navigateur est en espagnol",
-          "res": "Les écrans sont en espagnol",
+          "sit": "L'admin place l'anglais en premier alors qu'un utilisateur est sur « Organisation »",
+          "res": "L'utilisateur passe en anglais sans rien faire"
+        },
+        {
+          "sit": "L'admin place l'anglais en premier alors qu'un utilisateur a choisi le français",
+          "res": "L'utilisateur reste en français",
           "tags": [
             "limite"
           ]
         }
-      ]
+      ],
+      "action": "Un utilisateur choisit la langue « Organisation » pour son profil"
+    },
+    {
+      "n": 8,
+      "lot": 1,
+      "p": "wont",
+      "title": "Utilisateur : voir « Navigateur » à la place de « Auto » pour la langue d'interface de son profil",
+      "where": "UI : profil",
+      "scen": [
+        {
+          "sit": "Un utilisateur dont la langue d'interface n'est pas définie ouvre le choix de langue de son profil",
+          "res": "L'option est nommée « Navigateur » et non plus « Auto »",
+          "deduced": true
+        }
+      ],
+      "action": "Un utilisateur voit « Navigateur » à la place de « Auto » dans son profil"
     },
     {
       "n": 9,
       "lot": 1,
       "p": "must",
-      "title": "Produit Tennaxia : emails traduits dans Novu",
+      "title": "Produit Tennaxia : traduire tous les emails dans Novu (fr, en, de, es)",
       "where": "Hors UI : Novu, avant le build",
       "scen": [
         {
-          "sit": "Le produit Tennaxia traduit tous les emails",
-          "res": "Chaque email est lisible en fr, en, de, es, sans texte anglais de remplacement"
+          "sit": "Le produit Tennaxia déclenche chaque email dans les quatre langues",
+          "res": "Chaque email est lisible dans la langue demandée, sans texte anglais de remplacement"
         },
         {
           "sit": "Une traduction allemande manque",
@@ -261,171 +308,354 @@
             "limite"
           ]
         }
-      ]
+      ],
+      "action": "Le produit Tennaxia traduit tous les emails dans Novu"
     },
     {
       "n": 10,
       "lot": 2,
       "p": "should",
-      "title": "Admin : langues des sites dans le tableau",
-      "where": "UI : tableau des sites",
+      "title": "Admin de l'organisation : voir les langues des sites dans le tableau des sites",
+      "where": "UI : réglages de l'organisation, structure, tableau des sites",
       "scen": [
         {
-          "sit": "Il ouvre le tableau des sites",
+          "sit": "L'admin ouvre le tableau des sites, où des langues sont définies",
           "res": "Chaque site affiche sa langue d'interface et sa langue de contenu"
         },
         {
-          "sit": "Un site n'a aucune langue définie",
-          "res": "La cellule indique qu'il suit l'organisation (texte à préciser)",
+          "sit": "L'admin ouvre le tableau avec un site sans langue, dans une organisation en français",
+          "res": "La cellule du site affiche le français, langue de l'organisation",
           "tags": [
-            "limite",
-            "confirmer"
-          ]
+            "limite"
+          ],
+          "deduced": true
         }
-      ]
+      ],
+      "ticket": "25344",
+      "action": "L'admin voit les langues des sites dans le tableau des sites"
     },
     {
       "n": 11,
       "lot": 2,
       "p": "should",
-      "title": "Admin : définir les langues d'un site",
-      "where": "UI : fiche du site, import de sites",
+      "title": "Admin de l'organisation : définir les langues d'interface et de contenu d'un site",
+      "where": "UI : fiche du site, et import de la hiérarchie de l'organisation (fichier XLSX)",
       "scen": [
         {
-          "sit": "Il choisit « fr » et « fr » dans la fiche et enregistre",
-          "res": "Le site garde ses deux langues"
+          "sit": "L'admin choisit « fr » en interface et « de » en contenu pour un site, puis enregistre",
+          "res": "Le site garde ces deux langues"
         },
         {
-          "sit": "Import avec une langue d'interface valide et une langue de contenu vide",
-          "res": "Interface enregistrée, le site suit l'organisation pour le contenu",
+          "sit": "L'admin essaie de donner « es » à un site dont l'organisation a les langues de contenu fr et en",
+          "res": "La langue « es » n'est pas proposée",
           "tags": [
             "limite"
           ]
         },
         {
-          "sit": "Import avec une langue hors fr, en, de, es",
-          "res": "Ligne refusée avec une erreur claire (ligne et valeur), les autres lignes suivent l'import habituel",
+          "sit": "L'admin importe un nouveau site avec « de » en interface et une langue de contenu vide",
+          "res": "Le site est créé en allemand pour l'interface et suit l'organisation pour le contenu"
+        },
+        {
+          "sit": "L'admin importe un fichier où la langue de contenu d'un site existant (« de ») est vide",
+          "res": "La langue de contenu du site reste « de »",
           "tags": [
-            "limite",
-            "decide"
-          ]
+            "limite"
+          ],
+          "deduced": true
+        },
+        {
+          "sit": "L'admin importe un fichier avec la langue d'interface « it » sur une ligne",
+          "res": "L'import est refusé en entier avec une erreur claire (ligne et valeur), aucun site n'est modifié",
+          "tags": [
+            "limite"
+          ],
+          "deduced": true
         }
-      ]
+      ],
+      "ticket": "25344",
+      "action": "L'admin définit les langues d'un site, dans sa fiche ou par import"
     },
     {
       "n": 12,
       "lot": 2,
       "p": "should",
-      "title": "Destinataire de survey et contributeur invité : langues du site",
-      "where": "Email et page de réponse",
+      "title": "Contributeur externe : recevoir ses emails dans les langues du site, sinon de l'organisation",
+      "where": "Email : invitation d'un destinataire de survey ou d'un contributeur invité ; email d'assignation groupé d'un utilisateur connecté",
       "scen": [
         {
-          "sit": "Site en allemand (organisation en français), tâche assignée",
-          "res": "Email et page en allemand"
+          "sit": "Un fournisseur externe est invité sur une tâche d'un site allemand, dans une organisation en français",
+          "res": "L'email est en allemand",
+          "inTable": true
         },
         {
-          "sit": "Site sans langue",
-          "res": "Email et page en français",
+          "sit": "Un externe est invité sur une tâche d'un site sans langue, dans une organisation en français",
+          "res": "L'email est en français, langue par défaut de l'organisation",
           "tags": [
             "limite"
-          ]
+          ],
+          "inTable": true
         },
         {
-          "sit": "Contributeur déjà contacté en allemand, nouvelle tâche sur un site français",
-          "res": "L'email suit le site de la nouvelle tâche",
+          "sit": "Un contributeur invité, déjà invité en allemand, est assigné à une tâche d'un site français",
+          "res": "Le nouvel email est en français : chaque email suit le site de sa tâche",
           "tags": [
-            "decide"
-          ]
+            "limite"
+          ],
+          "deduced": true
         }
-      ]
+      ],
+      "ticket": "25346",
+      "rule": "Langues du site de la tâche, sinon langues de l'organisation. Un email par tâche.",
+      "table": {
+        "cols": [
+          "Destinataire",
+          "Site de la tâche",
+          "Organisation",
+          "Langue de l'email"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Externe",
+              "Allemand",
+              "Français",
+              "Allemand (site)"
+            ]
+          },
+          {
+            "cells": [
+              "Externe",
+              "Sans langue",
+              "Français",
+              "Français (organisation)"
+            ]
+          }
+        ]
+      },
+      "format": "regle",
+      "action": "Un contributeur externe reçoit ses emails dans les langues du site"
     },
     {
       "n": 13,
       "lot": 2,
       "p": "should",
-      "title": "Tâche de groupe",
-      "where": "UI : tâche de groupe (données à créer en local)",
-      "note": "Pas de priorité dans Notion. Le Should vient de la décision prise pendant l'analyse.",
+      "title": "Utilisateur externe : contribuer dans une tâche de campagne dans les langues du site, sinon de l'organisation",
+      "where": "UI : page de contribution d'un survey ou d'un contributeur invité",
       "scen": [
         {
-          "sit": "Tous les sites de la tâche sont en allemand",
-          "res": "La langue utilisée est l'allemand"
+          "sit": "Un externe, navigateur en anglais, ouvre le lien d'une tâche d'un site allemand, dans une organisation en français",
+          "res": "La page est en allemand",
+          "inTable": true
         },
         {
-          "sit": "Les sites ont des langues différentes",
-          "res": "La langue utilisée est celle de l'organisation",
+          "sit": "Un externe, navigateur en anglais, ouvre le lien d'une tâche d'un site sans langue",
+          "res": "La page est en français, langue par défaut de l'organisation",
           "tags": [
             "limite"
-          ]
+          ],
+          "inTable": true
         }
-      ]
+      ],
+      "ticket": "25347",
+      "rule": "Langues du site de la tâche, sinon langues de l'organisation. La langue du navigateur est ignorée.",
+      "table": {
+        "cols": [
+          "Navigateur",
+          "Site de la tâche",
+          "Organisation",
+          "Langue de la page"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Anglais",
+              "Allemand",
+              "Français",
+              "Allemand (site)"
+            ]
+          },
+          {
+            "cells": [
+              "Anglais",
+              "Sans langue",
+              "Français",
+              "Français (organisation)"
+            ]
+          }
+        ]
+      },
+      "format": "regle",
+      "action": "Un utilisateur externe contribue dans les langues du site de sa tâche"
+    },
+    {
+      "n": 14,
+      "lot": 2,
+      "p": "should",
+      "title": "Contributeur externe d'une tâche de groupe : recevoir ses emails dans la langue commune des sites, sinon de l'organisation",
+      "where": "Email : emails d'une tâche de groupe",
+      "scen": [
+        {
+          "sit": "Un contributeur reçoit un email d'une tâche de groupe dont tous les sites sont en allemand",
+          "res": "L'email est en allemand",
+          "inTable": true
+        },
+        {
+          "sit": "Un contributeur reçoit un email d'une tâche de groupe dont les sites ont des langues différentes, dans une organisation en français",
+          "res": "L'email est en français, langue de l'organisation",
+          "tags": [
+            "limite"
+          ],
+          "inTable": true
+        }
+      ],
+      "ticket": "25348",
+      "rule": "Langue commune à tous les sites de la tâche, sinon langue de l'organisation.",
+      "table": {
+        "cols": [
+          "Sites de la tâche",
+          "Organisation",
+          "Langue de l'email"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Tous en allemand",
+              "Français",
+              "Allemand (langue commune)"
+            ]
+          },
+          {
+            "cells": [
+              "Langues différentes",
+              "Français",
+              "Français (organisation)"
+            ]
+          }
+        ]
+      },
+      "format": "regle",
+      "action": "Un contributeur d'une tâche de groupe reçoit ses emails dans la langue commune des sites"
+    },
+    {
+      "n": 15,
+      "lot": 2,
+      "p": "should",
+      "title": "Contributeur externe d'une tâche de groupe : contribuer dans la langue commune des sites, sinon de l'organisation",
+      "where": "UI : page de contribution d'une tâche de groupe",
+      "scen": [
+        {
+          "sit": "Un contributeur ouvre la page d'une tâche de groupe dont tous les sites sont en allemand",
+          "res": "La page est en allemand",
+          "inTable": true
+        },
+        {
+          "sit": "Un contributeur ouvre la page d'une tâche de groupe dont les sites ont des langues différentes, dans une organisation en français",
+          "res": "La page est en français, langue de l'organisation",
+          "tags": [
+            "limite"
+          ],
+          "inTable": true
+        }
+      ],
+      "ticket": "25349",
+      "rule": "Langue commune à tous les sites de la tâche, sinon langue de l'organisation.",
+      "table": {
+        "cols": [
+          "Sites de la tâche",
+          "Organisation",
+          "Langue de la page"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Tous en allemand",
+              "Français",
+              "Allemand (langue commune)"
+            ]
+          },
+          {
+            "cells": [
+              "Langues différentes",
+              "Français",
+              "Français (organisation)"
+            ]
+          }
+        ]
+      },
+      "format": "regle",
+      "action": "Un contributeur d'une tâche de groupe contribue dans la langue commune des sites"
+    },
+    {
+      "n": 16,
+      "lot": 2,
+      "p": "should",
+      "title": "Admin de l'organisation : supprimer une langue de contenu utilisée par des sites",
+      "where": "UI : réglages de l'organisation, onglet Langues",
+      "scen": [
+        {
+          "sit": "L'admin retire « en » de l'organisation (fr, en) alors que deux sites l'utilisent",
+          "res": "Les deux sites passent au français, langue de contenu par défaut"
+        },
+        {
+          "sit": "L'admin retire « fr », la langue par défaut (fr puis en), alors qu'un site l'utilise",
+          "res": "« en » devient la langue par défaut et le site passe à « en »",
+          "tags": [
+            "limite"
+          ],
+          "deduced": true
+        }
+      ],
+      "ticket": "25350",
+      "action": "L'admin supprime une langue de contenu utilisée par des sites"
     }
   ],
   "parcours": [
     {
       "id": "p1",
       "label": "P1",
-      "title": "L'admin règle les langues, puis invite de nouveaux collaborateurs",
-      "intro": "Lot 1. Acteurs : admin client, nouveaux utilisateurs.",
+      "title": "L'admin paramètre les langues, puis invite un collaborateur",
       "lot": 1,
       "steps": [
         {
-          "sit": "L'admin ouvre l'onglet Langues",
-          "res": "Il voit deux listes séparées",
+          "sit": "L'administration de la plateforme crée une organisation",
+          "tasks": [
+            5
+          ]
+        },
+        {
+          "sit": "L'admin place le français en premier dans les deux listes",
           "tasks": [
             1
           ]
         },
         {
-          "sit": "Il place le français en premier dans les langues d'interface et de contenu",
-          "res": "Le français devient la langue par défaut de l'organisation",
-          "tasks": [
-            4,
-            5
-          ]
-        },
-        {
-          "sit": "Il invite un collaborateur",
-          "res": "L'invitation et ses rappels partent en français",
+          "sit": "L'admin invite un collaborateur",
           "tasks": [
             3
-          ]
+          ],
+          "res": "L'invitation et ses rappels sont en français"
         },
         {
           "sit": "Le collaborateur se connecte pour la première fois",
-          "res": "L'écran propose prénom, nom et deux langues, pré-remplies en français",
           "tasks": [
             6
           ]
         },
         {
-          "sit": "Il choisit l'allemand pour l'interface et garde le français pour le contenu",
-          "res": "Ses écrans et ses emails de tâche sont en allemand",
+          "sit": "Le collaborateur choisit l'allemand pour l'interface",
           "tasks": [
             6,
-            3
-          ]
+            4
+          ],
+          "res": "Ses écrans et ses emails de tâche sont en allemand"
         },
         {
-          "sit": "Un deuxième collaborateur valide sans rien toucher",
-          "res": "Son profil est en français pour les deux langues",
-          "tasks": [
-            6
-          ]
-        },
-        {
-          "sit": "Un collaborateur ouvre la liste des langues d'interface de son profil",
-          "res": "Il voit « Navigateur » à la place de « Auto ». Avec un navigateur en espagnol, les écrans passent en espagnol.",
-          "tasks": [
-            8
-          ]
-        },
-        {
-          "sit": "Il choisit « Organisation » pour ses langues",
-          "res": "Il suit l'organisation. À confirmer : suit-il les changements de l'admin ou garde-t-il une copie figée ?",
+          "sit": "Le collaborateur choisit « Organisation » pour ses langues",
           "tasks": [
             7
-          ]
+          ],
+          "res": "Il suit la langue de l'organisation, même si elle change"
         }
       ]
     },
@@ -433,190 +663,219 @@
       "id": "p2",
       "label": "P2",
       "title": "Le chargé RSE envoie le survey domicile-travail à 17 000 collaborateurs",
-      "intro": "Lot 1. Acteurs : chargé RSE (admin de campagne), destinataires sans profil.",
       "lot": 1,
-      "outcome": "Résultat attendu : aucun email du survey ne part en anglais.",
+      "objective": "Aucun email du survey ne part en anglais.",
       "steps": [
         {
-          "sit": "Il envoie le survey. Les destinataires n'ont pas de profil, l'organisation est en français",
-          "res": "Email et nom du questionnaire en français",
+          "sit": "Le chargé RSE envoie le survey",
           "tasks": [
             3
           ]
         },
         {
-          "sit": "Un questionnaire n'est pas traduit dans la langue de contenu",
-          "res": "Le nom suit l'ordre de repli de l'organisation",
+          "sit": "Le destinataire reçoit l'email du survey",
           "tasks": [
             3
-          ]
+          ],
+          "res": "Il est dans la langue par défaut de l'organisation"
         },
         {
-          "sit": "Un destinataire ouvre le lien",
-          "res": "La page de réponse est en français",
+          "sit": "Le destinataire ouvre le lien",
           "tasks": [
             2
-          ]
-        },
-        {
-          "sit": "Il change la langue de la page après quelques réponses",
-          "res": "La langue change, ses réponses restent",
-          "tasks": [
-            2
-          ]
-        },
-        {
-          "sit": "Un rappel part plus tard",
-          "res": "Il part en français, dans la langue en vigueur à l'envoi",
-          "tasks": [
-            3
-          ]
+          ],
+          "res": "La page de contribution est en français"
         }
       ]
     },
     {
       "id": "p3",
       "label": "P3",
-      "title": "Le coordinateur de campagne invite des contributeurs sans compte",
-      "intro": "Lot 1. Acteurs : coordinateur de campagne, fournisseur externe.",
+      "title": "L'admin de campagne invite des contributeurs sans compte",
       "lot": 1,
       "steps": [
         {
-          "sit": "Il assigne un fournisseur à une tâche en saisissant son email",
-          "res": "Invitation et lien d'accès en français",
+          "sit": "L'admin de campagne assigne un contributeur par son email",
           "tasks": [
             3
           ]
         },
         {
-          "sit": "Le fournisseur ouvre le lien",
-          "res": "La page de réponse est en français",
+          "sit": "Le contributeur invité ouvre le lien d'accès",
           "tasks": [
             2
-          ]
+          ],
+          "res": "La page est en français"
         },
         {
-          "sit": "Le coordinateur rejette ou commente la réponse",
-          "res": "Les emails de rejet et de commentaire sont en français",
+          "sit": "Le validateur rejette ou commente la réponse",
           "tasks": [
             3
-          ]
+          ],
+          "res": "Les emails de rejet et de commentaire sont en français"
         },
         {
-          "sit": "Il assigne une deuxième tâche au même fournisseur",
-          "res": "Le nouvel email est lui aussi en français",
+          "sit": "L'admin de campagne assigne une deuxième tâche au même contributeur",
           "tasks": [
             3
-          ]
+          ],
+          "res": "Le nouvel email est lui aussi en français"
         }
       ]
     },
     {
       "id": "p4",
       "label": "P4",
-      "title": "L'admin donne une langue à chaque site, puis la campagne en tient compte",
-      "intro": "Lot 2. Acteurs : admin client, coordinateur de campagne, fournisseur, destinataires.",
+      "title": "L'admin règle les langues d'un site, puis un fournisseur invité est contacté dans cette langue",
       "lot": 2,
       "steps": [
         {
-          "sit": "L'admin importe des sites avec leurs langues",
-          "res": "Les lignes valides sont enregistrées, la ligne avec une langue hors fr, en, de, es est refusée avec une erreur claire",
+          "sit": "L'admin donne l'allemand à un site",
           "tasks": [
             11
           ]
         },
         {
-          "sit": "Dans la fiche d'un site, il choisit l'allemand pour les deux langues",
-          "res": "Le site garde ses deux langues",
-          "tasks": [
-            11
-          ]
-        },
-        {
-          "sit": "Il ouvre le tableau des sites",
-          "res": "Chaque site affiche ses langues, un site sans langue indique qu'il suit l'organisation",
+          "sit": "L'admin ouvre le tableau des sites",
           "tasks": [
             10
           ]
         },
         {
-          "sit": "Le coordinateur assigne un fournisseur à une tâche du site allemand",
-          "res": "Email et page en allemand",
+          "sit": "L'admin de campagne assigne un fournisseur à une tâche de ce site",
           "tasks": [
             12
-          ]
+          ],
+          "res": "L'invitation est en allemand"
         },
         {
-          "sit": "Il lui assigne ensuite une tâche d'un site français",
-          "res": "Ce nouvel email est en français",
-          "tasks": [
-            12
-          ]
-        },
-        {
-          "sit": "Un survey part sur un site sans langue",
-          "res": "Email et page en français, comme l'organisation",
-          "tasks": [
-            12
-          ]
-        },
-        {
-          "sit": "Tâche de groupe : tous les sites en allemand, ou des langues différentes",
-          "res": "Allemand dans le premier cas, langue de l'organisation dans le second",
+          "sit": "Le fournisseur ouvre le lien, avec un navigateur en anglais",
           "tasks": [
             13
-          ]
+          ],
+          "res": "La page est en allemand"
         },
         {
-          "sit": "L'admin essaie de retirer une langue de contenu qu'un site utilise",
-          "res": "La suppression est bloquée",
+          "sit": "L'admin de campagne assigne le fournisseur à une tâche d'un site français",
           "tasks": [
-            5
-          ]
+            12
+          ],
+          "res": "Le nouvel email est en français"
         }
       ]
     },
     {
       "id": "p5",
       "label": "P5",
-      "title": "Une organisation existante migre, ses utilisateurs gardent leurs choix",
-      "intro": "Lot 1. Acteurs : admin client, utilisateurs existants.",
-      "lot": 1,
+      "title": "Le chargé RSE envoie le survey à des collaborateurs d'un site",
+      "lot": 2,
+      "objective": "Aucun email du survey ne part en anglais.",
       "steps": [
         {
-          "sit": "Après la mise en production, l'admin ouvre l'onglet Langues",
-          "res": "La liste d'interface reprend l'ordre actuel, la liste de contenu reprend la liste actuelle",
+          "sit": "L'admin importe un fichier de sites avec leurs langues",
           "tasks": [
-            1
+            11
+          ],
+          "res": "Le nouveau site est en allemand, l'existant garde sa langue"
+        },
+        {
+          "sit": "Le chargé RSE envoie le survey sur un site sans langue",
+          "tasks": [
+            12
           ]
         },
         {
-          "sit": "Un utilisateur au profil en allemand, dans une organisation française, reçoit un email de tâche",
-          "res": "En allemand : le profil passe avant l'organisation",
+          "sit": "Le destinataire reçoit l'email et ouvre la page, navigateur en anglais",
           "tasks": [
-            3
+            12,
+            13
+          ],
+          "res": "Les deux sont en français"
+        },
+        {
+          "sit": "Le chargé RSE envoie le survey sur le site allemand",
+          "tasks": [
+            12
           ]
         },
         {
-          "sit": "L'admin essaie de retirer une des quatre langues d'interface",
-          "res": "Impossible",
+          "sit": "Le destinataire reçoit l'email et ouvre la page",
           "tasks": [
-            4
+            12,
+            13
+          ],
+          "res": "Les deux sont en allemand"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "label": "P6",
+      "title": "Un contributeur externe travaille sur une tâche de groupe",
+      "lot": 2,
+      "steps": [
+        {
+          "sit": "L'admin de campagne assigne une tâche de groupe, sites en allemand",
+          "tasks": [
+            14
           ]
         },
         {
-          "sit": "Il essaie de retirer la seule langue de contenu",
-          "res": "Refusé",
+          "sit": "Le contributeur reçoit l'email de la tâche",
           "tasks": [
-            5
+            14
+          ],
+          "res": "Il est en allemand"
+        },
+        {
+          "sit": "Le contributeur ouvre la page de contribution",
+          "tasks": [
+            15
+          ],
+          "res": "Elle est en allemand"
+        },
+        {
+          "sit": "L'admin passe un des sites du groupe à l'anglais",
+          "tasks": [
+            14,
+            15
+          ],
+          "res": "Email et page repassent en français, langue de l'organisation"
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "label": "P7",
+      "title": "L'admin retire des langues de contenu de l'organisation",
+      "lot": 2,
+      "steps": [
+        {
+          "sit": "L'admin retire « en », utilisée par deux sites",
+          "tasks": [
+            16
+          ],
+          "res": "Les deux sites passent au français"
+        },
+        {
+          "sit": "L'admin retire « fr », la langue par défaut",
+          "tasks": [
+            16
+          ],
+          "res": "« en » devient la langue par défaut, un site passe à « en »"
+        },
+        {
+          "sit": "L'admin ouvre le tableau des sites",
+          "tasks": [
+            10
           ]
         },
         {
-          "sit": "Il retire une langue de contenu que seul un utilisateur utilise",
-          "res": "Permis. L'utilisateur retombe sur la langue de l'organisation.",
+          "sit": "L'admin de campagne assigne un fournisseur à une tâche d'un de ces sites",
           "tasks": [
-            5
-          ]
+            12
+          ],
+          "res": "L'email suit la nouvelle langue du site"
         }
       ]
     }

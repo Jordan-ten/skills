@@ -12,12 +12,20 @@ Langues : les trouvailles, les questions et le verdict sont en français. Ce qui
 
 Deux formats de body existent. Détecte lequel.
 
-**Feature checklist** (template `feature-checklist`) :
+**New feature** (template général `new-feature`) :
 
-- `## Context` (la dernière ligne peut être `Out of scope: ...`)
+- `### Description` (puces `Pitch`, `Task`, `Design`, `Feature flag`, chacune optionnelle)
+- `### Previous behavior` (optionnel)
+- `### Business Rules` : des puces, une ligne `**Out of scope:** ...` (optionnelle), puis
+  `<details><summary>Scenarios</summary>` avec un titre en gras par scénario et un bloc `gherkin`
+  (`**Nominal case: ...**`, `**Edge case: ...**`, `**Error case: ...**`)
+- `### How to test` : une case `- [ ] **Scenario ...**` par scénario important, avec ses étapes numérotées
+
+**Ancienne checklist** (ancien template `feature-checklist`, issues déjà créées) :
+
+- `## Context` (la dernière ligne peut être `Out of scope: ...`, puis `Design: <url>`)
 - `## Reproduction steps` (parcours utilisateur jusqu'au cas nominal)
-- `<details><summary>Scenarios</summary>` avec un titre en gras par scénario et un bloc `gherkin` :
-  `**Nominal case: ...**`, `**Edge case: ...**`, `**Error case: ...**`
+- `<details><summary>Scenarios</summary>` avec un titre en gras par scénario et un bloc `gherkin`
 - `## How to test` avec des groupes `###` de cases `- [ ]`, un groupe par scénario important
 - `### Technical notes` (optionnel)
 
@@ -38,10 +46,12 @@ au body de l'issue.
 Ajoute ces deux vérifications, propres à une issue :
 
 - **Synchro.** Chaque groupe `How to test` vient d'un scénario, et chaque scénario important a un
-  groupe ou une ligne `Automated test:`. `Reproduction steps` mène au cas nominal.
-- **Mode de vérification.** Chaque scénario a un mode : un groupe `How to test` (`manual`) ou une ligne
-  `Automated test: <e2e | unit> — <titre>` dans `### Technical notes`. Un scénario sans mode est une
-  trouvaille : recommande un mode (tableau de `shared/scenario-findings.md`).
+  groupe (ou une case, dans le format `new-feature`) ou, dans l'ancienne checklist seulement, une ligne
+  `Automated test:`. Dans l'ancienne checklist, `Reproduction steps` mène au cas nominal.
+- **Mode de vérification.** Chaque scénario a un mode : une case ou un groupe `How to test` (`manual`), ou
+  un test automatique. Format `new-feature` : le mode automatique n'est pas écrit dans l'issue (il vit dans
+  l'analyse ou le plan). Ancienne checklist : ligne `Automated test: <e2e | unit> — <titre>` dans
+  `### Technical notes`. Un scénario sans mode est une trouvaille : recommande un mode (tableau de `shared/scenario-findings.md`).
 - **Points ouverts.** Les marques `<to confirm>` et les `Open questions` de l'issue. Chacun est une
   trouvaille.
 
@@ -55,16 +65,21 @@ Seules ces parties changent dans le body de l'issue : les scénarios, les groupe
 correspondants, `Out of scope:` et `Design:`. Tout le reste reste identique à l'octet près, y compris le
 `<details>` d'origine d'une issue raffinée. Tout ce que tu écris est en **anglais simple**.
 
-`Design:` est une ligne de `## Context`, après `Out of scope:` quand les deux existent :
-`Design: <url>`. Le lien est un lien Figma ou Claude Design. Ajoute-la seulement quand l'utilisateur
+Format `new-feature` : le design est la puce `- **Design:** [<nom>](<url>)` de `### Description`, et
+`Out of scope` une ligne de `### Business Rules`, avant le bloc `Scenarios`. Ancienne checklist : `Design:` est une ligne de
+`## Context`, après `Out of scope:` quand les deux existent : `Design: <url>`. Le lien est un lien Figma ou
+Claude Design. Ajoute-la seulement quand l'utilisateur
 donne un lien design dans le grill et que l'issue n'en a pas. Le skill n'ouvre jamais le lien : il le
 stocke et vérifie qu'il est là.
 
 - Nouveau scénario : titre en gras avec le bon préfixe, puis le flag (ci-dessous), puis un bloc
-  `gherkin`, dans le `<details>` replié. Garde la ligne vide après `</summary>` et avant `</details>`.
-- Nouveau groupe `How to test` seulement quand un utilisateur peut faire la vérification à la main.
-  Sinon écris `Automated test: <e2e | unit> — <titre du scénario>` dans `### Technical notes`. Le groupe
-  a le même flag machine, juste sous son titre `###`.
+  `gherkin`. Format `new-feature` : dans le bloc `Scenarios` de `### Business Rules` (après `**Out of scope:**`). Ancienne
+  checklist : dans le `<details>` replié ; garde la ligne vide après `</summary>` et avant `</details>`.
+- Nouvelle case ou nouveau groupe `How to test` seulement quand un utilisateur peut faire la vérification
+  à la main. Sinon, ancienne checklist : écris `Automated test: <e2e | unit> — <titre du scénario>` dans
+  `### Technical notes` ; format `new-feature` : n'écris rien dans l'issue (pas de `Technical notes`). Dans
+  l'ancienne checklist, le groupe a le même flag machine, juste sous son titre `###`. Dans le format
+  `new-feature`, le flag n'est que dans le bloc `Scenarios`, sous le titre du scénario ; la case de `How to test` n'en a pas.
 - Un scénario modifié modifie son groupe. Scénarios et How to test restent synchronisés.
 - Issue raffinée : écris dans `## Test scenarios` avec le même style que la section.
 - Montre le diff du body avant d'écrire.

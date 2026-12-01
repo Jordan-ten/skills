@@ -3,7 +3,7 @@ name: run-qa-scenarios
 description: >
   Teste une issue GitHub déjà implémentée contre ses propres scénarios de test, dans l'app dev locale,
   via le MCP Chrome DevTools. Prend une URL ou un numéro d'issue. Construit la liste de scénarios à
-  partir de l'issue (How to test, Scenarios) et n'en invente jamais : une issue sans scénario arrête
+  partir de l'issue (How to test, Scenarios, Expected behavior pour un bug) et n'en invente jamais : une issue sans scénario arrête
   le run. Dit quels scénarios il peut exécuter et lesquels demandent un humain, exécute ceux qu'il
   peut, et termine le run par un rapport unique avec un verdict par scénario. Lecture seule : il ne
   modifie jamais le code et n'écrit jamais sur l'issue. À utiliser quand l'utilisateur demande de
@@ -84,7 +84,7 @@ un oui. L'étape 3 se déroule sans question, sauf si un scénario demande une d
    build périmé donne un faux `FAIL`. Quand un scénario dépend de code backend qui a changé, dire que la
    date du build est inconnue, ou demander à l'utilisateur de rebuild.
 4. Construire la liste de scénarios à partir de l'issue, selon `references/scenarios.md`. Si l'issue ne
-   contient ni **How to test**, ni **Scenarios**, ni **Reproduction Steps**, arrêter le run : dire que
+   contient ni **How to test**, ni **Scenarios**, ni **Reproduction Steps**, ni **Expected behavior** (bug), arrêter le run : dire que
    l'issue n'a rien contre quoi tester, et que les scénarios doivent d'abord être écrits dans l'issue.
 5. Montrer la liste avec, pour chaque scénario, comment il sera vérifié, et **marquer ceux qui écrivent
    des données** (envoyer un formulaire, supprimer, changer un réglage). Puis poser la question de

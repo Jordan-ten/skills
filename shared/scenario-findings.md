@@ -53,9 +53,9 @@ Chaque scénario est vérifié d'une seule façon principale. Recommande le mode
 
 | Mode | Quand | Où il vit dans l'issue |
 |---|---|---|
-| `e2e` | Un chemin métier complet, de l'action au résultat visible (le nominal, les cas à vrai risque). C'est le mode par défaut. | `Automated test: e2e — <titre du scénario>` dans `### Technical notes` |
-| `unit` | Une règle de calcul ou de décision non triviale, qu'on isole du reste. | `Automated test: unit — <titre du scénario>` dans `### Technical notes` |
-| `manual` | Ce qu'un test automatique ne voit pas bien : une mise en page, un fichier exporté à lire, un texte à relire. | Un groupe `### ...` dans `## How to test` |
+| `e2e` | Un chemin métier complet, de l'action au résultat visible (le nominal, les cas à vrai risque). C'est le mode par défaut. | Pas de ligne dans l'issue `new-feature` : le mode reste dans l'analyse ou le plan. Ancienne checklist : `Automated test: e2e — <titre du scénario>` dans `### Technical notes` |
+| `unit` | Une règle de calcul ou de décision non triviale, qu'on isole du reste. | Pas de ligne dans l'issue `new-feature` : le mode reste dans l'analyse ou le plan. Ancienne checklist : `Automated test: unit — <titre du scénario>` dans `### Technical notes` |
+| `manual` | Ce qu'un test automatique ne voit pas bien : une mise en page, un fichier exporté à lire, un texte à relire. | Une case `- [ ] **Scenario ...**` dans `### How to test` (ancienne checklist : un groupe `###` dans `## How to test`) |
 
 Un scénario peut avoir un test automatique et un groupe How to test : le test prouve la règle, le groupe
 guide la QA. Dans ce cas, le mode principal est le test automatique.
