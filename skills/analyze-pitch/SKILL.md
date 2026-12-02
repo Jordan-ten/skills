@@ -32,7 +32,7 @@ Si aucune capture n'existe, dis à l'utilisateur de lancer `/capture-pitch` d'ab
      aujourd'hui, et ce qui manque. C'est la section `Current behavior`.
    Utilise ces noms dans les scénarios. Ne garde dans le lexique que les termes essentiels (voir les règles). N'invente pas un nouveau mot quand le code en a déjà un.
 4. **Vérifier le milestone (seulement avec `--milestone`).** Lis entièrement `../tnx-plan-refine-issue/references/milestone-context.md` et suis son contrat pour le milestone donné. Puis, pour chaque tâche choisie, cherche une issue ouverte ou fermée du milestone qui la couvre déjà. Compare sur le sens, pas seulement sur les mots. Note le numéro de l'issue et son statut sur le board (voir la section `Milestone`).
-   **Mets à jour la section `Milestone` de l'analyse** : crée-la si elle n'existe pas ; sinon rafraîchis-la. Une ligne par tâche choisie avec le nom de la tâche, l'issue en lien (`[#n](url)`) et son statut actuel sur le board, relu avec `gh issue view <n> --json projectItems`. Une issue ajoutée au milestone depuis la dernière fois ajoute une ligne ; un statut qui a changé est remplacé ; une issue qui n'est plus dans le milestone perd sa ligne. Mets aussi à jour `milestone:` dans l'en-tête. Ne change aucun scénario à cause de cela. Ne modifie rien sur GitHub.
+   **Mets à jour la section `Milestone` de l'analyse** : crée-la si elle n'existe pas ; sinon rafraîchis-la. Une ligne par tâche choisie avec son niveau MoSCoW, le nom de la tâche, l'issue en lien (`[#n](url)`) et son statut actuel sur le board, relu avec `gh issue view <n> --json projectItems`. Une issue ajoutée au milestone depuis la dernière fois ajoute une ligne ; un statut qui a changé est remplacé ; une issue qui n'est plus dans le milestone perd sa ligne. Mets aussi à jour `milestone:` dans l'en-tête. Ne change aucun scénario à cause de cela. Ne modifie rien sur GitHub.
 5. **Écrire l'analyse.** Chemin : `.claude/plans/pitch/<pitch-slug>.analysis.md`. Écris le fichier tout de suite, avant tout retour. N'écrase une analyse existante qu'après avoir prévenu l'utilisateur.
 6. **Itérer.** Donne le chemin, les titres de sections et le nombre de scénarios. Demande des corrections (scénario, terme du lexique, périmètre). Mets à jour le fichier et redemande jusqu'à ce que l'utilisateur dise « ok ».
 
@@ -77,9 +77,15 @@ generated_at: <AAAA-MM-JJ HH:mm>
 
 Seulement avec `--milestone`. Enlève la section sinon.
 
-| Tâche | Issue | Statut |
-|-------|-------|--------|
-| [<nom de la tâche>](#<ancre>) | [#123](<url de l'issue>) | In development |
+**Avancement : <n> %**
+
+<barre de 20 carrés : 🟩 faits, ⬜ restants>
+
+_Must n % (poids p) · Should n % (poids p) · …_
+
+| MoSCoW | Tâche | Issue | Statut |
+|--------|-------|-------|--------|
+| Must | [<nom de la tâche>](#<ancre>) | [#123](<url de l'issue>) | In development |
 
 ## Tâches retenues (MoSCoW <niveaux>)
 
@@ -167,7 +173,7 @@ Légende : ✅ ajouté · ❌ retiré · ✏️ modifié · ⏳ à trancher
 - **`Tâches retenues` : seulement la liste des tâches gardées, par catégorie.** Une puce par tâche, avec son
   niveau MoSCoW. Pas de commentaire, pas de ligne « sans scénario » : une tâche hors périmètre n'est pas listée
   (sa raison est dans `Décisions`).
-- **`Milestone` : trois colonnes.** `Tâche` : le nom de la tâche en lien vers sa section dans `Scénarios` (`[nom](#ancre)`), sans autre texte. L'ancre est le titre `### Tâche <n> — <nom>` en minuscules, sans ponctuation, avec des tirets à la place des espaces (`tâche-1--detect-the-variable-placeholders`). `Issue` : un lien markdown
+- **`Milestone` : une barre d'avancement, puis quatre colonnes.** La barre vient de `python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-workflow/scripts/milestone_progress.py <analyse> --write` : lance-le après chaque mise à jour du tableau, ne la calcule jamais à la main (Must 75 %, Should 20 %, Could 5 %, selon les statuts ; règles dans `issue-workflow/references/update-notion.md`). `MoSCoW` : la première colonne, `Must`, `Should` ou `Could` (jamais `Won't`, une tâche écartée n'a pas de ligne). `Tâche` : le nom de la tâche en lien vers sa section dans `Scénarios` (`[nom](#ancre)`), sans autre texte. L'ancre est le titre `### Tâche <n> — <nom>` en minuscules, sans ponctuation, avec des tirets à la place des espaces (`tâche-1--detect-the-variable-placeholders`). `Issue` : un lien markdown
   `[#123](url)` ; l'url est `gh repo view --json url -q .url` plus `/issues/123`. `Statut` : le statut de la
   tâche sur le board « Tennaxia ESG », pas ouvert ou fermé. Lis-le avec
   `gh issue view <n> --json projectItems --jq '.projectItems[].status.name'`. Les statuts possibles sont :

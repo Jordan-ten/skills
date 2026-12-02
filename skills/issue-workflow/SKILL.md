@@ -7,7 +7,7 @@ description: >
   l'utilisateur en une fois, par annotation), parcours et vue d'ensemble (phase optionnelle), création des issues. Reprenable : relancer la commande continue là où on s'est arrêté. Ne jamais
   déclencher depuis une demande en langage naturel.
 disable-model-invocation: true
-allowed-tools: Bash(gh *), Bash(git *), Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/build-scenario-overview/scripts/*), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion, Skill, Artifact
+allowed-tools: Bash(gh *), Bash(git *), Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/build-scenario-overview/scripts/*), Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/issue-workflow/scripts/*), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion, Skill, Artifact, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-query-data-sources, mcp__claude_ai_Notion__notion-update-page, mcp__claude_ai_Notion__notion-create-pages
 ---
 
 # Workflow du pitch aux issues
@@ -15,8 +15,13 @@ allowed-tools: Bash(gh *), Bash(git *), Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skill
 But : passer d'un pitch Notion à une issue GitHub par tâche, avec des scénarios et des parcours validés
 par l'utilisateur. Ensuite chaque issue s'implémente avec `/feature-implementation-workflow <issue>`.
 
-Entrée : `/issue-workflow <nom-ou-url-notion-du-pitch> [--phase <nom>]`. Sans `--phase`, le run reprend là
-où le fichier d'état l'indique.
+Entrée : `/issue-workflow <nom-ou-url-notion-du-pitch> [--phase <nom>] [--update]`. Sans `--phase`, le run
+reprend là où le fichier d'état l'indique.
+
+`--update` ne lance aucune phase : il met à jour la base de tâches du pitch dans Notion (lien des issues,
+`Progress` déduit du statut GitHub, tâches modifiées si l'analyse l'a décidé) et rafraîchit la barre
+d'avancement du milestone. Lis `${CLAUDE_PLUGIN_ROOT}/skills/issue-workflow/references/update-notion.md` et
+suis-le, puis arrête-toi. Il est répétable, après la phase 3.
 
 Le workflow a trois phases. Chaque phase a un but et des conditions de sortie : elle se termine seulement
 quand elles sont vraies et prouvées. Ensuite l'utilisateur décide de continuer. Lis le fichier d'une phase
@@ -148,6 +153,6 @@ résumé perd des détails et garde un souvenir périmé.
   dans `Questions ouvertes`, jamais une tâche.
 - Une question dont le code connaît la réponse ne se pose pas. Explore d'abord, ne demande que des décisions.
 - Une seule question à la fois avec `AskUserQuestion`. La réponse recommandée est la première option.
-- Aucune écriture sur Notion. Avant la phase 3, aucune écriture sur GitHub. Les actions vers l'extérieur
+- Aucune écriture sur Notion, sauf en mode `--update` : seulement le tableau des tâches du pitch (base « Hill Chart ») et ses lignes, après un oui. Jamais le reste de la page. Avant la phase 3, aucune écriture sur GitHub. Les actions vers l'extérieur
   (créer des issues, publier la page) n'ont lieu qu'après un oui donné dans la phase.
 - La capture n'est jamais modifiée. Les corrections vont dans l'analyse.

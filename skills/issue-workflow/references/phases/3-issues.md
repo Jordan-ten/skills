@@ -71,4 +71,4 @@ Mets `phase: done` dans le fichier d'état quand tout est fait. C'est la derniè
       choix explicite). Phase 2 faite : ajoute le lien de la page, le nombre de parcours et les tâches dans
       aucun parcours. Phase 2 sautée : dis qu'il n'y a pas de page.
 
-À la fin, dis la suite : chaque issue s'implémente avec `/feature-implementation-workflow <issue>`.
+À la fin, dis la suite : `/issue-workflow <pitch> --update` reporte les issues et leur avancement dans Notion ; chaque issue s'implémente avec `/feature-implementation-workflow <issue>`.
