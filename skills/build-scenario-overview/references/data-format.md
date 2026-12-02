@@ -130,7 +130,7 @@ Mets `"deduced": true` sur le scénario : `build_overview.py` ajoute `confirmer`
 
 ## Règles des tickets
 
-- La source est la section de l'analyse « Déjà couvert par des issues existantes ». Avec `--refresh-tickets`,
+- La source est la section de l'analyse `Milestone`. Avec `--refresh-tickets`,
   ou quand cette section manque, lis le milestone avec `gh issue list` (lecture seule).
 - Compare sur le sens, pas sur les mots. Un ticket principal par tâche.
 - Un ticket qui ne couvre qu'une partie de la tâche reste le ticket de la tâche.

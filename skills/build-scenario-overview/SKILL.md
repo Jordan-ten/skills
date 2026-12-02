@@ -41,7 +41,7 @@ Lance chaque commande depuis le répertoire de travail courant. Les fichiers du 
 3. **Écrire les tâches.** Choisis d'abord le `format` de chaque tâche avec le guide « Formats d'affichage » de `references/data-format.md` (`liste` par défaut ; `regle`, `avant-apres` ou `matrice` quand le scénario s'y prête). Prends les lignes du tableau du pitch « Main User Tasks » que l'analyse a gardées, dans l'ordre du tableau.
    Remplis le lot, la priorité, le `title` (celui du pitch, jamais changé), l'`action` (phrase d'action interprétée), `where`, et les scénarios depuis l'analyse.
    Suis les règles de scénario : `limite` sur les cas limites, `deduced: true` sur les scénarios déduits. Écris aussi le `summary` (350 caractères au maximum) et l'`objective` du pitch.
-4. **Ajouter les tickets.** Utilise le tableau de l'analyse « Déjà couvert par des issues existantes ». Avec `--refresh-tickets`, ou quand
+4. **Ajouter les tickets.** Utilise le tableau de l'analyse `Milestone`. Avec `--refresh-tickets`, ou quand
    ce tableau manque, lance `gh issue list --milestone "<title>" --state all --json number,title,state` (lecture seule).
    Renseigne `issueBaseUrl` avec `gh repo view --json url -q .url` plus `/issues/`.
 5. **Rédiger les parcours.** Suis les règles de parcours (frise : une phrase simple par étape, résultat seulement sur les étapes clés et la dernière). Montre-les à l'utilisateur sous forme de courte liste (titre, étapes, numéros
