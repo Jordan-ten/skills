@@ -61,11 +61,9 @@ bug issue ─bug-fix-workflow→ pull request ─review-workflow→ review
 
 From a PM pitch to GitHub issues. Command: `/jcontent-traace:issue-workflow <pitch name or Notion URL>`.
 
-1. **Capture**: save a local copy of the pitch.
-2. **Analyze**: write the summary and a first draft of the scenarios.
-3. **Scenarios**: complete and validate the scenarios of each task with you.
-4. **Journeys and overview**: validate the user journeys, then publish a page with the tasks, scenarios and journeys.
-5. **Create issues**: one GitHub issue per task, then update the analysis and the page with the issues.
+1. **Analyze and scenarios**: Claude saves a local copy of the pitch, then writes the summary and the scenarios of all tasks in one go. You review the whole analysis once, at the end, by annotating the file with `/plannotator-annotate`. Your annotations trigger the corrections.
+2. **Journeys and overview** (optional): validate the user journeys, then publish a page with the tasks, scenarios and journeys. You can skip this phase.
+3. **Create issues**: one GitHub issue per task, then update the analysis (and the page, if phase 2 was done).
 
 ### `feature-implementation-workflow`
 
@@ -126,7 +124,7 @@ The Chrome profile is `.claude/chrome-profile/`, relative to the folder where Cl
 | `capture-pitch` | Saves a local copy of a PM pitch from Notion. | yes |
 | `analyze-pitch` | Reads a captured pitch. Writes a summary, a lexicon grounded in the code, and Given/When/Then scenarios in gherkin blocks, sorted by MoSCoW. | yes |
 | `build-scenario-overview` | Builds an Artifact page with the pitch scenarios: tasks by lot and priority, GitHub tickets, and user journeys. | yes |
-| `issue-workflow` | Takes a PM pitch to GitHub issues in five phases, with exit conditions and a `/clear` between heavy phases (all state is in files): capture, analyze, build and validate the scenarios with the user, validate the journeys and publish the overview, then create one issue per task and update the analysis and the overview. Resumable. | yes |
+| `issue-workflow` | Takes a PM pitch to GitHub issues in three phases, with exit conditions and a `/clear` between heavy phases (all state is in files): capture, analyze and write the scenarios of all tasks, then you review them once by annotating the analysis; optional journeys and overview page; then create one issue per task and update the analysis (and the overview). Resumable. | yes |
 
 ### Dev
 

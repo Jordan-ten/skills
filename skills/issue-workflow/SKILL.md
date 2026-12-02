@@ -2,9 +2,9 @@
 name: issue-workflow
 description: >
   Slash uniquement. À utiliser seulement quand l'utilisateur lance explicitement /issue-workflow avec
-  le nom ou l'URL Notion d'un pitch. Mène un pitch PM jusqu'aux issues GitHub en six phases, chacune
-  avec des conditions de sortie à prouver : capture, analyse, scénarios, parcours et vue d'ensemble,
-  création des issues. Reprenable : relancer la commande continue là où on s'est arrêté. Ne jamais
+  le nom ou l'URL Notion d'un pitch. Mène un pitch PM jusqu'aux issues GitHub en trois phases, chacune
+  avec des conditions de sortie à prouver : analyse (capture du pitch, scénarios de toutes les tâches, relus par
+  l'utilisateur en une fois, par annotation), parcours et vue d'ensemble (phase optionnelle), création des issues. Reprenable : relancer la commande continue là où on s'est arrêté. Ne jamais
   déclencher depuis une demande en langage naturel.
 disable-model-invocation: true
 allowed-tools: Bash(gh *), Bash(git *), Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/build-scenario-overview/scripts/*), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion, Skill, Artifact
@@ -18,17 +18,23 @@ par l'utilisateur. Ensuite chaque issue s'implémente avec `/feature-implementat
 Entrée : `/issue-workflow <nom-ou-url-notion-du-pitch> [--phase <nom>]`. Sans `--phase`, le run reprend là
 où le fichier d'état l'indique.
 
-Le workflow a cinq phases. Chaque phase a un but et des conditions de sortie : elle se termine seulement
+Le workflow a trois phases. Chaque phase a un but et des conditions de sortie : elle se termine seulement
 quand elles sont vraies et prouvées. Ensuite l'utilisateur décide de continuer. Lis le fichier d'une phase
 quand tu y entres, pas avant.
 
 | # | Phase | Skill utilisé | Fichier |
 |---|---|---|---|
-| 1 | Capturer le pitch | `capture-pitch` | `1-capture.md` |
-| 2 | Analyser (premier jet de scénarios) | `analyze-pitch` | `2-analyse.md` |
-| 3 | Construire et valider les scénarios | — | `3-scenarios.md` |
-| 4 | Valider les parcours, construire et publier la vue d'ensemble | `build-scenario-overview` | `4-parcours.md` |
-| 5 | Créer une issue par tâche, puis mettre à jour analyse et page | `tnx-plan-create-issue`, `analyze-pitch`, `build-scenario-overview` | `5-issues.md` |
+| 1 | Capturer le pitch, analyser et écrire les scénarios de toutes les tâches, puis review annotée de l'utilisateur | `capture-pitch`, `analyze-pitch`, `/plannotator-annotate` | `1-analyse.md` |
+| 2 | **Optionnelle.** Valider les parcours, construire et publier la vue d'ensemble | `build-scenario-overview` | `2-parcours.md` |
+| 3 | Créer une issue par tâche, puis mettre à jour l'analyse (et la page si la phase 2 a eu lieu) | `tnx-plan-create-issue`, `analyze-pitch`, `build-scenario-overview` | `3-issues.md` |
+
+Au lancement, tu demandes si l'utilisateur veut la review annotée avec Plannotator ou valider dans le chat. En phase 1, tu écris tous les scénarios sans poser de question tâche par tâche. L'utilisateur relit l'analyse
+une seule fois, à la fin, en annotant `<slug>.analysis.md` avec `/plannotator-annotate` (la review de diff
+`/plannotator-review` ne convient pas à un fichier markdown). Les annotations déclenchent les corrections.
+
+La phase 2 est la seule phase optionnelle. À la fin de la phase 1, l'utilisateur choisit de la faire ou de
+la sauter (voir « Passage d'une phase à l'autre »). Sautée, il n'y a ni parcours, ni vue d'ensemble, ni page :
+la phase 3 crée les issues à partir de l'analyse seule.
 
 Fichiers de phase : `${CLAUDE_PLUGIN_ROOT}/skills/issue-workflow/references/phases/`.
 
@@ -52,14 +58,16 @@ puis après chaque décision validée) et même règle `--phase`. Ajoute-y `stat
 ```markdown
 ---
 pitch: <slug>
-phase: capture | analyse | scenarios | parcours | issues | done   # prochaine phase à lancer
+phase: analyse | parcours | issues | done   # prochaine phase à lancer
 milestone: <titre ou numéro, ou none>
 updated_at: <AAAA-MM-JJ HH:mm>
-page_validee: non | oui   # scénarios validés sur la page (phase 4)
+review: a-faire | en-cours | approuvee | sautee   # review annotée de l'analyse (phase 1) ; sautee = validation dans le chat, sans Plannotator
+parcours_phase: a-decider | faite | sautee   # phase 2 optionnelle ; a-decider jusqu'au choix de fin de phase 1
+page_validee: non | oui | n/a   # scénarios validés sur la page (phase 2) ; n/a si la phase 2 est sautée
 ---
 
 ## Réglages communs
-<rempli en phase 5 : milestone, équipe, labels, priorité par niveau MoSCoW, planning, assignation>
+<rempli en phase 3 : milestone, équipe, labels, priorité par niveau MoSCoW, planning, assignation>
 
 ## Tâches
 
@@ -74,7 +82,7 @@ page_validee: non | oui   # scénarios validés sur la page (phase 4)
 | p1 | ... | non | — | — |
 ```
 
-Le tableau `Tâches` est rempli en phase 2, le tableau `Parcours` en phase 4.
+Le tableau `Tâches` est rempli en phase 1, le tableau `Parcours` en phase 2 (absent si la phase 2 est sautée).
 `Scénarios validés` : `oui`, `non` ou `hors périmètre`. `Issue` : `#<numéro>`, `existante #<numéro>`,
 `aucune (choix)` ou `—`. Les numéros `n` sont ceux du tableau du pitch.
 
@@ -86,11 +94,21 @@ Le tableau `Tâches` est rempli en phase 2, le tableau `Parcours` en phase 4.
    (fichier et section, commande et résultat). Une condition sans preuve est ❌.
 2. Tout est ✅ : mets à jour `phase:` dans le fichier d'état, puis pose une seule `AskUserQuestion` :
    `Clear, puis passer à la phase <n+1>` / `Passer à la phase <n+1>` / `Refaire quelque chose` /
-   `Arrêter`. Recommande `Clear` après les phases 1 et 2 et après chaque lot de tâches de la phase 3 ;
-   recommande `Passer` sinon.
+   `Arrêter`. Recommande `Clear` après la phase 1 ; recommande `Passer` sinon.
 3. Un ❌ : corrige-le, ou reviens à la phase qui possède la cause. Ne propose jamais de continuer avec un ❌.
 
-Ne saute jamais une phase et ne commence jamais la suivante avant ce passage.
+**Fin de la phase 1 (choix sur la phase 2).** La question de l'étape 2 a d'autres options :
+`Passer à la phase 2 (parcours et vue d'ensemble)` / `Sauter la phase 2, créer les issues (phase 3)` /
+`Refaire quelque chose` / `Arrêter` (ajoute `Clear, puis …` devant la réponse choisie si tu le recommandes).
+Recommande de **faire** la phase 2 quand le pitch a plusieurs tâches liées ou plusieurs rôles ; recommande de la
+**sauter** pour un pitch court (1 à 3 tâches) ou sans enchaînement entre tâches. Écris le choix dans le fichier
+d'état avant la suite :
+- Faire : `parcours_phase: faite` quand la phase 2 est terminée, `phase: parcours` d'ici là.
+- Sauter : `parcours_phase: sautee`, `page_validee: n/a`, `phase: issues`. Dis que les scénarios ne seront donc
+  pas relus sur une page : ils sont validés par la review annotée de la phase 1, et les corps d'issue sont
+  validés en phase 3.
+
+À part la phase 2 choisie ainsi, ne saute jamais une phase et ne commence jamais la suivante avant ce passage.
 
 ## Garder un contexte léger
 
@@ -102,8 +120,8 @@ résumé perd des détails et garde un souvenir périmé.
   de sortie de chaque phase.
 - **Sur `Clear`** : dis à l'utilisateur de lancer `/clear` (le modèle ne peut pas le faire), puis de relancer
   `/issue-workflow <pitch>`. Arrête-toi. Au retour, suis « Reprise ».
-- **Subagents** : pour lire beaucoup et rendre peu (code du lexique en phase 2, code d'une tâche en phase 3).
-  Les questions et les décisions restent dans l'agent principal, ainsi que toute la phase 5 (écritures
+- **Subagents** : pour lire beaucoup et rendre peu (code du lexique et des lots de tâches en phase 1).
+  Les questions et les décisions restent dans l'agent principal, ainsi que toute la phase 3 (écritures
   GitHub irréversibles).
 - Après un `/clear`, fais confiance aux fichiers, jamais au souvenir.
 
@@ -111,7 +129,9 @@ résumé perd des détails et garde un souvenir périmé.
 
 1. Lis `.claude/plans/pitch/<slug>.workflow.md`. Absent : commence à la phase 1.
 2. Ne fais pas confiance à `phase:`. Revérifie les conditions de sortie de la phase juste avant. Si l'une
-   échoue, reviens à cette phase et dis pourquoi.
+   échoue, reviens à cette phase et dis pourquoi. Si `parcours_phase: sautee`, la phase 2 n'est pas « la phase
+   juste avant » la phase 3 : revérifie la phase 1, et ne réclame rien de la phase 2. Si `review: en-cours`,
+   reprends à l'étape « Review annotée » de la phase 1 : redonne la commande `/plannotator-annotate`. Si `review: sautee`, reprends à « Validation dans le chat ».
 3. `--phase <nom>` : l'utilisateur choisit la phase. Dis quelles conditions des phases précédentes ne sont
    pas prouvées, sans bloquer, et mets `phase:` à jour.
 4. Dis à l'utilisateur où le run reprend (phase et `next_action`), puis continue.
@@ -128,6 +148,6 @@ résumé perd des détails et garde un souvenir périmé.
   dans `Questions ouvertes`, jamais une tâche.
 - Une question dont le code connaît la réponse ne se pose pas. Explore d'abord, ne demande que des décisions.
 - Une seule question à la fois avec `AskUserQuestion`. La réponse recommandée est la première option.
-- Aucune écriture sur Notion. Avant la phase 5, aucune écriture sur GitHub. Les actions vers l'extérieur
+- Aucune écriture sur Notion. Avant la phase 3, aucune écriture sur GitHub. Les actions vers l'extérieur
   (créer des issues, publier la page) n'ont lieu qu'après un oui donné dans la phase.
 - La capture n'est jamais modifiée. Les corrections vont dans l'analyse.

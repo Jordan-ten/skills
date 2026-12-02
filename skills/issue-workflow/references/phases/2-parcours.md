@@ -1,4 +1,8 @@
-# Phase 4 — Parcours et vue d'ensemble
+# Phase 2 — Parcours et vue d'ensemble (optionnelle)
+
+Cette phase n'a lieu que si l'utilisateur l'a choisie à la fin de la phase 1 (`parcours_phase: faite` une fois
+terminée). Sautée, rien de ce qui suit n'est produit : pas de `overview.json`, pas de page, pas de tableau
+`Parcours`, et le workflow passe à la phase 3 avec `parcours_phase: sautee` et `page_validee: n/a`.
 
 But : des parcours de bout en bout validés par l'utilisateur, et une vue d'ensemble publiée qui montre les
 lots, les tâches, leurs scénarios validés et les parcours. Elle est construite avec des scénarios déjà validés,
@@ -26,7 +30,7 @@ Contraintes :
   (l'ajouter à un parcours, ou accepter qu'elle soit seule).
 - Les scénarios de la page viennent de l'analyse, jamais d'ailleurs. Une correction va d'abord dans
   l'analyse.
-- Avant la phase 5 il n'y a en général pas de tickets : n'appelle `gh issue list` que si un milestone est
+- Avant la phase 3 il n'y a en général pas de tickets : n'appelle `gh issue list` que si un milestone est
   noté dans le fichier d'état.
 - Publie seulement après un oui de l'utilisateur. Une page privée suffit.
 - **Validation des scénarios sur la page** : après la publication, la page sert à relire les scénarios avant les issues.
@@ -35,7 +39,8 @@ Contraintes :
   d'abord dans l'analyse, mets à jour `overview.json`, reconstruis et republie vers le même lien (on ajoute ou on corrige,
   on ne supprime rien), puis repose la question. Un scénario « à confirmer » que l'utilisateur valide perd son étiquette
   seulement sur sa décision écrite. Quand c'est « Scénarios validés », mets `page_validee: oui` dans le fichier d'état.
-- Remplis le tableau `Parcours` du fichier d'état à partir de `<slug>.overview.json`. Mets `phase: issues`.
+- Remplis le tableau `Parcours` du fichier d'état à partir de `<slug>.overview.json`. Mets `parcours_phase: faite` et
+  `phase: issues`.
 
 ## Conditions de sortie
 
